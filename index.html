@@ -10,15 +10,18 @@
   <meta property="og:type" content="website"><meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="星途 Little World｜一場尋找大學方向的星球之旅">
   <meta property="og:description" content="從興趣、學群到選校，跟著鏡頭走進星途的六座場館。">
-  <meta property="og:image" content="media/voyage/key0000.webp">
+  <meta property="og:image" content="https://stu310101-arch.github.io/star_path_demo/media/voyage/key0000.webp">
+  <meta property="og:url" content="https://stu310101-arch.github.io/star_path_demo/">
+  <link rel="canonical" href="https://stu310101-arch.github.io/star_path_demo/">
   <link rel="icon" href="compass.svg" type="image/svg+xml">
   <link rel="preload" href="media/voyage/key0000.webp" as="image" fetchpriority="high">
 
-  <link rel="stylesheet" href="style.css?v=voyage2">
+  <link rel="stylesheet" href="style.css?v=voyage3">
   <script src="data/groups.js" defer></script><script src="data/points.js" defer></script>
-  <script src="media/voyage/path.js" defer></script><script src="terrain.js?v=voyage2" defer></script>
+  <script src="media/voyage/path.js" defer></script><script src="terrain.js?v=voyage3" defer></script>
   <link rel="stylesheet" href="tour.css">
-  <script src="sky.js" defer></script><script src="visits.js" defer></script><script src="main.js?v=voyage2" defer></script>
+  <link rel="stylesheet" href="guide.css">
+  <script src="sky.js" defer></script><script src="visits.js" defer></script><script src="main.js?v=voyage3" defer></script>
 </head>
 <body>
 <!-- Gaming. Full-tier calibrated depth views and a scroll-controlled lens. Game palette from the night sky, enamel and brass. -->
@@ -29,6 +32,9 @@
  <symbol id="sound" viewBox="0 0 24 24"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-13v8M21 9v6"/></symbol>
  <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
  <symbol id="min" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></symbol>
+ <symbol id="letter" viewBox="0 0 24 24"><rect x="2.25" y="4.5" width="19.5" height="15" rx="3"/><path d="m3 6 8 6a1.75 1.75 0 0 0 2 0l8-6"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 4.5v14c3-.5 7-.5 10 1.5 3-2 7-2 10-1.5v-14C19 4 15 4 12 6Zm0 0v14"/></symbol>
+ <symbol id="copy-address" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
  <symbol id="game" viewBox="0 0 24 24"><path d="M8 6h8q4 0 5 5l1 5q.4 3-2 3c-2.3 0-2.3-3.3-5.3-3.3H9.3C6.3 15.7 6.3 19 4 19q-2.4 0-2-3l1-5q1-5 5-5Z"/><path d="M6 11h4m-2-2v4m7-1h.1m2.5-2h.1" stroke-width="2"/></symbol>
  <symbol id="needle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="m16.8 7.2-3.1 6.5-6.5 3.1 3.1-6.5 6.5-3.1Zm-6.5 3.1 3.4 3.4"/></symbol>
  <symbol id="next" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
@@ -40,10 +46,12 @@
  <symbol id="back" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 .6 6"/></symbol>
 </svg>
 <header class="bar wrap">
- <a class="brand" href="#start" aria-label="星途 Little World 首頁" data-jump="0"><img src="compass.svg" alt="" width="48" height="48">Little World</a>
+ <a class="brand" href="#start" aria-label="星途 Little World 首頁" data-jump="0"><img src="compass.svg" alt="" width="48" height="48"><span>Little World</span></a>
  <div class="tools">
   <button class="map-link" data-open="venues">六大場館</button>
   <button class="making-link" data-jump="8">製作幕後</button>
+  <button class="beginner" data-open="help" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#book"/></svg>新手指南</button>
+  <a class="mail-link" lang="en" href="mailto:lhxuan970930@gmail.com" title="聯絡星途團隊"><svg aria-hidden="true"><use href="#letter"/></svg>Contact Us</a>
   <button type="button" class="icon audio" aria-label="開啟音樂" aria-pressed="false" title="開啟音樂"><svg><use href="#sound"/></svg></button>
   <button type="button" class="icon fullscreen" aria-label="全螢幕" title="全螢幕"><svg><use href="#expand"/></svg></button>
   <a href="https://shsh-tw.github.io/proj-13/" target="_blank" rel="noopener" class="game" aria-label="進入遊戲（開啟新分頁）"><svg><use href="#game"/></svg>進入遊戲</a>
@@ -82,7 +90,7 @@
    </div>
    <div class="scene ending" hidden>
     <h2>換你降落了。</h2>
-    <p class="description">選個角色，打開小地圖。<br>想先逛大學，還是從喜歡的事找科系？</p>
+    <p class="description">選個角色，打開世界地圖。<br>想先逛大學，還是從喜歡的事找科系？</p>
     <div class="actions"><a class="primary" href="https://shsh-tw.github.io/proj-13/" target="_blank" rel="noopener"><svg><use href="#game"/></svg>進入遊戲</a>
     <button class="watch" data-open="help">第一次玩？</button></div>
    </div>
@@ -118,22 +126,53 @@
     <div id="panel-body"></div>
   </div>
 </dialog>
+<aside id="postbox" hidden aria-label="聯絡星途團隊">
+ <button class="hide-mail" aria-label="關閉聯絡資訊"><svg><use href="#close"/></svg></button>
+ <strong>合作洽詢與遊戲回饋</strong>
+ <p>沒開啟郵件程式？也可以複製信箱。</p>
+ <div class="address"><a href="mailto:lhxuan970930@gmail.com">lhxuan970930@gmail.com</a><button class="copy-mail"><svg aria-hidden="true"><use href="#copy-address"/></svg><span aria-live="polite">複製</span></button></div>
+</aside>
 <template id="help">
- <div class="guide">
-  <div><h3>第一次進入遊戲</h3>
-   <p>開啟遊戲後，選擇裝置能負荷的資源包。效能充足的電腦可選滿血版，一般電腦可從高階開始，手機可先選低階。登入後就能把興趣紀錄和收藏存到帳號。</p>
-   <h3>如何換資源包？</h3><p>開啟玩家中心的「畫面與資源」，手機窄螢幕顯示「畫面」。在「遊戲資源包管理」切換後重新啟動。各版本共用的檔案會重複利用。</p>
-   <h3>想從哪裡開始？</h3>
-   <p>選好角色，點小地圖開啟全圖，搜尋場館名稱後選擇導航或傳送。還沒決定方向，先到「選校研究所」自選學類。有目標學校，可以先去「大學展覽館」。</p>
-   <button class="secondary" data-open="venues">查看六大場館</button>
-  </div>
-  <div><h3>遊戲操作</h3>
-   <p>電腦用 <kbd>WASD</kbd> 移動，拖曳轉向，按 <kbd>E</kbd> 互動。按 <kbd>Tab</kbd> 切換星球總覽與漫遊。手機用搖桿移動，滑動轉向，靠近物件後點互動按鈕。</p>
-   <h3>如何操控鏡頭</h3>
-   <p>在本站按 <kbd>F</kbd> 切換全螢幕，用滾輪、按住滑鼠上下拖曳，或在手機上下滑動。每滑一次移動一站，左右方向鍵也可以前進、後退。左右拖曳星球能旋轉視角。到門口點「進入場館」或按 Enter。館內可以滑動看功能，點圖放大，再點一下還原。按 Esc 回到原來的門口。只有「遇見角色」提供點選播放的影片。</p>
-   <button class="secondary" data-open="study">認識 18 個學群</button>
-  </div>
+ <div class="guide-choices" role="group" aria-label="指南類別">
+  <button data-manual="phone">手機遊玩</button>
+  <button data-manual="desktop">電腦遊玩</button>
+  <button data-manual="site">網站導覽</button>
  </div>
+ <section class="handbook" data-chapter="phone" hidden>
+  <div class="lesson-links" role="group" aria-label="手機教學步驟">
+   <button data-lesson="0">啟程</button><button data-lesson="1">移動</button><button data-lesson="2">技能</button><button data-lesson="3">找路</button><button data-lesson="4">進館</button><button data-lesson="5">設定</button>
+  </div>
+  <div class="lesson-grid">
+   <div class="manual-frame"><img alt="" width="880" height="430"><i aria-hidden="true"></i></div>
+   <div class="lesson-copy" aria-live="polite" aria-atomic="true"><h3></h3><p></p><p></p></div>
+  </div>
+  <div class="lesson-controls"><button class="lesson-back"><svg><use href="#next"/></svg>上一步</button><button class="lesson-next">下一步<svg><use href="#next"/></svg></button></div>
+ </section>
+ <section class="guide" data-chapter="desktop" hidden>
+  <div><h3>開始第一趟漫遊</h3>
+   <p>一般電腦可先選「高階」，效能充足時可用「滿血」。按照遊戲提示登入或建立帳號，進入星球後按「開始漫遊」。</p>
+   <h3>移動與視角</h3>
+   <p>按 <kbd>WASD</kbd> 移動，按住 <kbd>Shift</kbd> 衝刺。拖曳滑鼠轉向、滾輪縮放，按 <kbd>Tab</kbd> 切換星球總覽與漫遊。</p>
+  </div>
+  <div><h3>第一次去哪裡？</h3>
+   <p>點畫面上方的「世界地圖」摺疊地圖圖示，搜尋「選校研究所」。選「星光導航」跟著路線走，或按「傳送」。到門口按 <kbd>E</kbd> 進館，靠近書桌再按 <kbd>E</kbd> 互動。</p>
+   <h3>使用角色能力</h3>
+   <p>短按空白鍵跳躍。戶外長按空白鍵，小焰龍會飛行，米洛會在落地後旋轉推進，星語法師能切換晝夜。</p>
+  </div>
+ </section>
+ <section class="guide" data-chapter="site" hidden>
+  <div><h3>用手指帶著鏡頭走</h3>
+   <p>左右拖動星球可以旋轉，點金色光點能飛到場館門口。向上滑前往下一站，向下滑返回。每次滑動只移動一站，等鏡頭停穩再繼續。</p>
+   <h3>走進場館</h3>
+   <p>點「進入場館」，上下滑動看這一館的實機操作與結果。點圖放大，再點還原。看到最後一幕，點「回到門口」才會離館。</p>
+  </div>
+  <div><h3>用電腦發表</h3>
+   <p>按 <kbd>F</kbd> 切換全螢幕。用滾輪或左右方向鍵前進、後退。停在門口按 <kbd>Enter</kbd> 進館，按 <kbd>Esc</kbd> 還原大圖或離館。</p>
+   <h3>繼續看幕後</h3>
+   <p>離開大學展覽館後繼續往前，就能看到建築設計、三種資源包和遊戲技術。選單也能直接前往各站。</p>
+  </div>
+ </section>
+ <div class="guide-foot"><button data-open="venues">先看六大場館</button><a class="primary" href="https://shsh-tw.github.io/proj-13/" target="_blank" rel="noopener"><svg><use href="#game"/></svg>進入遊戲</a></div>
 </template>
 <noscript>
 <style>.hero{height:auto;overflow:visible}.frame,.copy{position:relative;display:block}.frame{height:48vh;overflow:hidden}.copy{padding:1rem 6%;text-align:center}.scene{max-width:100%}.copy .scene[hidden]{display:block!important;position:relative;inset:auto;margin:3rem auto}.bar{position:relative}.scroll,.orbital,.tools button,.actions button,.scene button{display:none}</style>

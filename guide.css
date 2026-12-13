@@ -1,0 +1,107 @@
+/* Player help and the public contact address */
+.bar .beginner,.bar .mail-link{font-weight:500;font-size:16px;gap:7px;padding-inline:5px;margin-right:12px}
+.bar .mail-link{letter-spacing:.015em;font-size:15px}
+.bar .beginner svg,.bar .mail-link svg,.copy-mail svg{width:19px;height:19px}
+.bar .beginner svg,.bar .mail-link svg{color:var(--color-accent)}
+.mail-link:hover,.address a:hover{color:var(--color-accent)}
+.on-ground .bar .beginner,.on-ground .bar .mail-link{font-size:15px;font-weight:400}
+#postbox{position:fixed;z-index:12;inset:max(82px,calc(var(--top) + 54px)) max(14px,var(--gutter)) auto auto;max-width:calc(100% - 28px);padding:20px 22px 12px;border-radius:14px;border:1px solid var(--color-rule);background:var(--color-paper-2);color:var(--color-ink);box-shadow:0 20px 55px var(--lens-shadow)}
+#postbox strong,.mail-footer strong{font-weight:500;letter-spacing:.02em;font-size:18px}
+#postbox p{margin-top:8px;font-size:15px;color:var(--color-muted)}
+.hide-mail{position:absolute;right:4px;top:4px;width:44px;min-height:44px}
+.hide-mail svg{width:18px;height:18px}
+.address,.mail-footer{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;row-gap:0}
+.address a{font-size:16px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--color-rule);user-select:all;overflow-wrap:anywhere;white-space:normal}
+.address .copy-mail{gap:6px;min-height:44px;color:var(--color-accent);font-size:15px}
+.mail-footer{margin-top:28px;padding-top:10px;border-top:1px solid var(--color-rule)}
+.mail-footer strong{font-family:var(--font-display);font-size:24px;color:var(--color-accent)}
+#panel[data-mode="help"]{width:min(1090px,94%);--guide-gutter:clamp(22px,3.2vw,48px)}
+#panel[data-mode="help"] .sheet{padding:0 var(--guide-gutter) 16px}
+#panel[data-mode="help"] .sheet-head{position:sticky;top:0;z-index:2;margin:0;background:var(--color-paper-2);padding:24px 0 10px}
+.guide-choices{display:flex;align-items:center;gap:clamp(24px,3vw,48px);border-bottom:1px solid var(--color-rule);margin-bottom:22px}
+.guide-choices button{position:relative;color:var(--color-muted);font-size:18px;min-height:54px}
+.guide-choices [aria-pressed=true]{color:var(--color-accent)}
+.guide-choices [aria-pressed=true]::after{position:absolute;bottom:-1px;content:"";height:2px;width:100%;background:currentColor}
+.lesson-links{display:flex;flex-wrap:nowrap;gap:10px;margin-bottom:22px}
+.lesson-links button{border-radius:32px;min-height:44px;font-size:16px;padding:0 21px;background:var(--ghost);color:var(--color-ink-2)}
+.lesson-links button[aria-pressed=true]{color:var(--color-accent-ink);background:var(--color-accent);font-weight:600}
+.lesson-grid{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);align-items:center;gap:clamp(20px,3vw,50px);min-height:270px}
+.manual-frame{position:relative;isolation:isolate;overflow:hidden;border-radius:10px;background:var(--color-paper);aspect-ratio:88/43}
+.manual-frame img{height:100%;width:100%;object-fit:contain}
+.manual-frame i{position:absolute;pointer-events:none;border:2px solid var(--color-accent);border-radius:8px;box-shadow:0 0 0 2px var(--lens-shadow),0 0 0 1200px color-mix(in srgb,var(--night-fall) 21%,var(--clear))}
+.lesson-links:has([data-lesson="1"][aria-pressed=true])+.lesson-grid i,.lesson-links:has([data-lesson="2"][aria-pressed=true])+.lesson-grid i{border-radius:50%}
+.lesson-copy p{line-height:1.75;margin-top:10px;font-size:clamp(16px,1.23vw,19px)}
+.lesson-controls,.guide-foot{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.lesson-controls{margin-top:15px}
+.lesson-back svg{transform:rotate(180deg)}
+.lesson-controls .lesson-back:disabled{background:var(--clear);opacity:.42}
+.lesson-controls .lesson-next{color:var(--color-accent)}
+.guide-foot{padding-top:16px;border-top:1px solid var(--color-rule);margin-top:16px}
+.guide-foot .primary{min-height:48px;gap:8px;padding-inline:22px;font-size:16px}
+.guide-foot .primary svg{width:21px;height:21px}
+.guide-foot button{font-size:16px;color:var(--color-muted)}
+@media(max-width:1100px){
+ .bar .map-link{display:none}
+ .bar .beginner,.bar .mail-link{font-size:15px;margin-right:12px}
+ .bar .beginner svg{display:none}
+ .lesson-grid{gap:22px;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr)}
+}
+@media(max-width:920px){
+ .bar .making-link{display:none}
+ .bar .beginner,.bar .mail-link{margin-right:8px}
+}
+@media(max-width:760px){
+ #panel[data-mode="help"]{width:100%;--guide-gutter:clamp(16px,4.6vw,28px)}
+ #panel[data-mode="help"] .sheet{padding-bottom:max(22px,env(safe-area-inset-bottom))}
+ #panel[data-mode="help"] .sheet-head{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:4px}
+ .guide-choices{margin-bottom:14px;gap:12px}
+ .guide-choices button{flex:1;min-height:48px;font-size:16px}
+ .lesson-links{gap:5px;margin-bottom:16px}
+ .lesson-links button{flex:1;min-height:44px;font-size:15px;padding:0;border-radius:8px}
+ .lesson-grid{display:flex;flex-direction:column;align-items:stretch;gap:20px;min-height:0}
+ .manual-frame{width:100%;margin:auto;max-width:550px}
+ .lesson-copy h3{font-size:22px}
+ .lesson-copy p{font-size:16px;line-height:1.62}
+ .guide-foot{margin-top:8px}
+ .mail-footer{display:block}
+ .address{gap:0 10px}
+ .address a{font-size:15px}
+ .guide-foot button{font-size:15px}
+ .guide-foot .primary{padding-inline:16px;min-height:46px}
+ .bar .tools .game{display:none}
+}
+@media(max-width:540px){
+ .bar{padding-inline:max(11px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-right));gap:4px}
+ .bar .brand span{display:none}
+ .bar .brand{width:44px}
+ .bar .brand img{width:37px}
+ .bar .tools{gap:0}
+ .bar .beginner,.bar .mail-link,.on-ground .bar .beginner,.on-ground .bar .mail-link{padding-inline:6px;margin-right:6px;font-size:14px;min-height:44px;gap:6px}
+ .bar .mail-link svg,.bar .beginner svg{display:block;width:17px;height:17px}
+ .bar .tools .icon{width:44px}
+ #postbox{top:max(68px,calc(env(safe-area-inset-top) + 54px));inset-inline:14px;padding:16px 16px 10px}
+}
+@media(max-width:374px){
+ .bar .tools .beginner svg,.bar .tools .mail-link svg{display:none}
+ .bar .tools .beginner,.bar .tools .mail-link{margin-right:0}
+ .lesson-links{gap:3px}
+ .lesson-links button{font-size:14px}
+ .guide-choices button{font-size:15px}
+ .address .copy-mail svg{display:none}
+ .address a,.address .copy-mail{font-size:14px}
+ .guide-foot .primary{padding-inline:12px}
+}
+@media(max-height:540px) and (min-aspect-ratio:1/1){
+ #panel[data-mode="help"]{height:100dvh;max-height:100dvh;width:100%;border-radius:0;--guide-gutter:max(24px,env(safe-area-inset-left))}
+ #panel[data-mode="help"] .sheet-head{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:0}
+ #panel[data-mode="help"] .sheet-head h2{font-size:22px}
+ .guide-choices{gap:20px;margin-bottom:10px}
+ .guide-choices button{flex:none;font-size:15px;min-height:44px}
+ .lesson-links{gap:8px;margin-bottom:10px}
+ .lesson-links button{flex:none;padding:0 16px;font-size:14px}
+ .lesson-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0;align-items:center}
+ .lesson-copy h3{font-size:19px}
+ .lesson-copy p{font-size:15px;line-height:1.5;margin-top:6px}
+ .lesson-controls{margin-top:6px}
+}
+

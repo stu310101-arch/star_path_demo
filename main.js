@@ -133,6 +133,7 @@
     if(dims)display()
   }
   function go(dest){
+    postbox.hidden=true
     if(visit.open)return
     dest=clamp(dest,0,last)
     if(busy)pause()
@@ -425,6 +426,98 @@
       '</h3><p class="question">'+item.question+'</p><p>'+topics[group]+'</p><h4>相關科系舉例</h4><p class="examples">'+
       item.majors.join('、')+'</p><button class="secondary" data-room="2">飛往選校研究所</button></article></div>'
   }
+  const address=$('.mail-link').getAttribute('href')
+  const mailText=address.slice(7)
+  const postbox=$('#postbox')
+  const training=[
+    ['start',[.01,.143,.168,.118],'星球總覽左上方的開始漫遊按鈕','從星球上開始漫遊',
+      '手機第一次玩，建議先選「低階」。依畫面提示登入或建立帳號、選擇身分。準備好後點「進入遊戲」。',
+      '看到星球時，點左上方「開始漫遊」。想看清兩側的按鈕，可以把手機橫過來。'],
+    ['movement',[.015,.55,.214,.43],'左下方的圓形移動搖桿','左手走路，右手看四周',
+      '按住左下搖桿往想走的方向推。用另一隻手指在畫面空白處滑動，就能改變視角。',
+      '把搖桿推到顯示「2×」再放手，角色會自動往前跑。再碰一下搖桿就能停下來。'],
+    ['movement',[.865,.725,.115,.23],'右下角的跳躍鍵','短按跳躍，長按發動能力',
+      '在戶外短按右下的「跳躍」。長按時，小焰龍會展翼飛行，放手下降。米洛會在落地後旋轉前進，放手減速。',
+      '選星語法師時，站穩再長按約 0.85 秒，就能在正午和午夜間切換。'],
+    ['map',[.18,.825,.64,.122],'世界地圖裡的搜尋欄、星光導航與傳送','找到你的第一座場館',
+      '點畫面上方的摺疊地圖圖示「世界地圖」，搜尋「選校研究所」。右上角的小地圖用來查看全圖。',
+      '點選搜尋結果，選「星光導航」跟著路線走，或按「傳送」直接抵達。部分地點僅能傳送。'],
+    ['movement',[.01,.143,.346,.12],'靠近興趣輔導室後，左上方出現進入提示','靠近門口，等提示出現',
+      '走近建築，點畫面上出現的「進入」和場館名稱。走到書桌、展位或電腦旁，再點當下出現的提示。',
+      '想回街上時，先關掉正在使用的工具，再點「返回世界」或「返回」。戶外卡住時，關閉地圖，回到漫遊後點「脫離卡點」。'],
+    ['menu',[.222,.47,.557,.123],'選單中的玩家中心','更換角色和資源包',
+      '點左上「選單」進入「玩家中心」。打開「個人名片」，點「選擇同行角色」，預覽後點「使用此角色」。',
+      '要換畫質，在「畫面與資源」開啟「遊戲資源包管理」，選好後重新啟動。窄螢幕會把頁籤簡寫成「名片」和「畫面」。']
+  ]
+  let lesson=0
+  function teach(n){
+    lesson=clamp(n,0,training.length-1)
+    const [picture,rect,alt,heading,a,b]=training[lesson]
+    const frame=$('.manual-frame')
+    const photo=frame.querySelector('img')
+    photo.alt=alt
+    photo.src='media/phone/'+picture+'.webp'
+    const marker=frame.querySelector('i')
+    ;['left','top','width','height'].forEach((key,i)=>marker.style[key]=(rect[i]*100)+'%')
+    const [title,line1,line2]=$('.lesson-copy').children
+    title.textContent=heading
+    line1.textContent=a
+    line2.textContent=b
+    all('[data-lesson]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===lesson)))
+    const back=$('.lesson-back')
+    back.disabled=lesson===0
+    const forward=$('.lesson-next')
+    forward.firstChild.textContent=lesson===training.length-1?'回到第一步':'下一步'
+    if(back.disabled&&document.activeElement===back)forward.focus({preventScroll:true})
+  }
+  function chooseGuide(which){
+    all('[data-manual]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.manual===which)))
+    all('[data-chapter]').forEach(el=>el.hidden=el.dataset.chapter!==which)
+    if(which==='phone')teach(lesson)
+  }
+  function setupGuide(){
+    lesson=0
+    chooseGuide(touch.matches||innerWidth<=740?'phone':'desktop')
+  }
+  body.addEventListener('click',e=>{
+    const control=e.target.closest('button')
+    if(!control)return
+    if(control.dataset.manual)chooseGuide(control.dataset.manual)
+    if('lesson' in control.dataset)teach(+control.dataset.lesson)
+    if(control.matches('.lesson-back'))teach(lesson-1)
+    if(control.matches('.lesson-next'))teach((lesson+1)%training.length)
+  })
+  let statusTimer
+  async function copyAddress(btn){
+    const text=btn.querySelector('span')
+    const link=btn.closest('.address').querySelector('a')
+    let copied=false
+    try{await navigator.clipboard.writeText(mailText);copied=true}catch{
+      const range=document.createRange(), selection=getSelection()
+      range.selectNodeContents(link)
+      selection.removeAllRanges();selection.addRange(range)
+      try{copied=document.execCommand('copy')}catch{}
+      if(copied)selection.removeAllRanges()
+    }
+    text.textContent=copied?'已複製':'請手動複製'
+    clearTimeout(statusTimer)
+    statusTimer=setTimeout(()=>{text.textContent='複製'},3500)
+  }
+  document.addEventListener('click',e=>{
+    if(e.target.closest('.mail-link')){
+      postbox.hidden=false
+      return
+    }
+    const button=e.target.closest('.copy-mail')
+    if(button)copyAddress(button)
+    if(e.target.closest('.hide-mail')||!e.target.closest('#postbox'))postbox.hidden=true
+  })
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!postbox.hidden){
+      postbox.hidden=true
+      $('.mail-link').focus({preventScroll:true})
+    }
+  })
   function openPanel(mode,index){
     const first=!panel.open
     if(first){if(busy)pause();opener=document.activeElement}
@@ -444,6 +537,14 @@
         '<a href="https://shsh-tw.github.io/proj-13/" target="_blank" rel="noopener">進入遊戲</a></nav></div>'
     }
     body.innerHTML=markup[mode]()
+    if(mode==='help')setupGuide()
+    if(mode==='nav'){
+      const footer=document.createElement('div')
+      footer.className='mail-footer'
+      footer.innerHTML='<strong lang="en">Contact Us</strong>'
+      footer.append(postbox.querySelector('.address').cloneNode(true))
+      body.append(footer)
+    }
     homeButton.setAttribute('aria-expanded',mode==='nav')
     if(first){panel.showModal();document.documentElement.classList.add('overlay')}
     if(same){
