@@ -1,0 +1,17 @@
+:root{
+  --cinema:#010611; --color-paper:#000d22; --color-paper-2:#081831; --color-paper-3:#112a47;
+  --color-ink:#fffdf6; --color-ink-2:#e5edf8; --color-muted:#bacbe1;
+  --color-accent:#ffda90; --color-accent-ink:#152132; --color-focus:#8df4ff;
+  --color-rule:#c2d8ff50; --halo:#ffdb8680; --backdrop:#020b1cee;
+  --scrim:#030d23d9;--ghost:#b1d6ff14;--glass:#05132bc9;
+  --clear:transparent; --shade:#00081b7a; --shadow:#010b22;
+  --font-display:Voyage, "Songti TC",serif; --font-body:Island, "Microsoft JhengHei",sans-serif;
+  --text-md:1rem; --space-3xl:0px; --container:1580px; --gutter:clamp(26px,5vw,100px);
+  --ease:cubic-bezier(.23,1,.32,1); --press:150ms var(--ease);
+  --orb:min(79dvh,50vw,900px); --cx:min(70%,calc(50% + 330px)); --cy:49%;
+  --top:max(24px,env(safe-area-inset-top)); --bottom:max(33px,env(safe-area-inset-bottom));
+  color-scheme:dark;
+}
+@font-face{font-family:Voyage;src:url("media/serif.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Island;src:url("media/sans.woff2") format("woff2");font-weight:400 700;font-display:swap}
+
