@@ -63,9 +63,15 @@
   }
   const engine=window.createFlight?.(lens)
   const canFly=()=>engine&&!reduce.matches&&!navigator.connection?.saveData
-  function warm(index,dir){
-    const a=stops[index],b=stops[index+dir]
-    if(canFly()&&b&&a.f!==b.f)engine.prepare(a.f,b.f)
+  async function warm(index,dir,signal){
+    const a=stops[index],b=stops[index+dir],c=stops[index+2*dir]
+    if(!canFly()||!b||a.f===b.f)return
+    const ready=await engine.prepare(a.f,b.f)
+    // After the first interaction, let the next leg finish before fetching
+    // one more. Never compete with a new destination or the first page load.
+    if(ready&&signal&&!signal.aborted&&signal===journey.signal&&canFly()&&c&&b.f!==c.f){
+      engine.prepare(b.f,c.f,'low')
+    }
   }
   const images=new Map()
   function prime(src){
@@ -178,7 +184,7 @@
             signal.addEventListener('abort',()=>fade.cancel(),{once:true})
           }
           lens.style.opacity='1'
-          warm(dest,dir)
+          warm(dest,dir,signal)
         }
         // Between street stops the frame and sky do not move.
         if(reframe){
@@ -213,9 +219,11 @@
     if(locationCard.contains(document.activeElement)||document.activeElement.closest('[hidden]'))story.focus({preventScroll:true})
     document.body.classList.remove('moving')
     busy=false
-    if(!completed)warm(dest,dir)
+    if(!completed)warm(dest,dir,signal)
   }
   function step(dir){if(!busy)go(active+dir)}
+  prev.addEventListener('pointerenter',()=>{if(!busy)warm(active,-1)})
+  next.addEventListener('pointerenter',()=>{if(!busy)warm(active,1)})
   window.addEventListener('resize',()=>{measure();point(pos)})
   reduce.addEventListener('change',()=>{if(busy&&reduce.matches)pause()})
   window.addEventListener('pagehide',()=>music.pause())

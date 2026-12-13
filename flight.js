@@ -1,23 +1,34 @@
-// Each direction is a contiguous, silent take. Keep at most one upcoming
-// download and the current decoder. Local files play directly without fetch.
+// Each direction is a contiguous, silent take. Keep a bounded window for
+// lookahead and immediate backtracking. Local files play without fetch.
 window.createFlight=function(video){
   if(!video.canPlayType('video/mp4; codecs="avc1.64002a"'))return null
   const local=location.protocol==='file:'
-  let pending,objectURL
-  function prepare(from,to){
-    const src='media/flight/'+from+'-'+to+'.mp4'
-    if(local)return Promise.resolve(src)
-    if(pending?.src===src)return pending.data
-    pending?.controller.abort()
+  const clips=new Map()
+  let objectURL
+  function prepare(from,to,priority='auto'){
+    const file='media/flight/'+from+'-'+to+'.mp4'
+    if(local)return Promise.resolve(file)
+    const src=file+'?v=2'
+    const cached=clips.get(src)
+    if(cached){
+      clips.delete(src)
+      clips.set(src,cached)
+      return cached.data
+    }
+    if(clips.size===4){
+      const oldest=clips.keys().next().value
+      clips.get(oldest).controller.abort()
+      clips.delete(oldest)
+    }
     const controller=new AbortController()
-    const limit=setTimeout(()=>controller.abort(),5000)
-    const data=fetch(src,{signal:controller.signal}).then(response=>response.ok?response.blob():null)
+    const limit=setTimeout(()=>controller.abort(),15000)
+    const data=fetch(src,{signal:controller.signal,priority}).then(response=>response.ok?response.blob():null)
       .catch(()=>null).then(blob=>{
         clearTimeout(limit)
-        if(!blob&&pending?.controller===controller)pending=null
+        if(!blob&&clips.get(src)?.controller===controller)clips.delete(src)
         return blob
       })
-    pending={src,controller,data}
+    clips.set(src,{controller,data})
     return data
   }
   function release(){
@@ -29,18 +40,8 @@ window.createFlight=function(video){
     objectURL=null
   }
   async function play(from,to,signal,onFrame){
-    const loading=prepare(from,to)
-    const request=pending
-    function cancel(){
-      request?.controller.abort()
-      if(pending===request)pending=null
-    }
-    signal.addEventListener('abort',cancel,{once:true})
-    const data=await loading
-    signal.removeEventListener('abort',cancel)
-    if(signal.aborted)return false
-    pending=null
-    if(!data)return false
+    const data=await prepare(from,to,'high')
+    if(signal.aborted||!data)return false
     release()
     video.muted=true
     video.preload='auto'
