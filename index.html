@@ -13,15 +13,30 @@
   <meta property="og:image" content="https://stu310101-arch.github.io/star_path_demo/media/flight/key0000.webp">
   <meta property="og:url" content="https://stu310101-arch.github.io/star_path_demo/">
   <link rel="canonical" href="https://stu310101-arch.github.io/star_path_demo/">
-  <link rel="icon" href="compass.svg" type="image/svg+xml">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56' fill='none' stroke='%23ffdd93' stroke-width='1.6'%3E%3Ccircle cx='28' cy='28' r='18'/%3E%3Cellipse cx='28' cy='28' rx='28' ry='8' transform='rotate(-34 28 28)'/%3E%3Cpath fill='%23ffdd93' d='M28 4Q30 25 45 28Q30 30 28 52Q26 30 11 28Q26 25 28 4Z'/%3E%3C/svg%3E">
   <link rel="preload" href="media/flight/key0000.webp" as="image" fetchpriority="high">
 
   <link rel="stylesheet" href="style.css?v=flight1">
+  <script>
+    document.documentElement.dataset.mediaState='loading'
+    function tourStartupError(error){
+      console.error('Tour startup failed',error)
+      document.documentElement.dataset.mediaState='error'
+      document.querySelector('#preload [role=status]').textContent=location.protocol==='file:'?'請完整解壓縮離線包後再開啟。':'載入中斷，請重新整理。'
+      document.querySelector('.preload-options').hidden=false
+      const retry=document.querySelector('#retry-media')
+      retry.textContent='重新整理'
+      retry.onclick=()=>location.reload()
+    }
+  </script>
   <script src="data/groups.js" defer></script><script src="data/points.js" defer></script>
-  <script src="flight.js?v=flight2" defer></script>
-  <link rel="stylesheet" href="tour.css?v=flight1">
+  <script src="data/preload.js?v=preload1" defer></script>
+  <script src="preload.js?v=preload1" defer></script>
+  <script src="flight.js?v=preload1" defer></script>
+  <link rel="stylesheet" href="tour.css?v=preload1">
   <link rel="stylesheet" href="guide.css">
-  <script src="sky.js" defer></script><script src="visits.js" defer></script><script src="main.js?v=flight2" defer></script>
+  <script src="sky.js" defer></script><script src="visits.js" defer></script>
+  <script src="main.js?v=preload1" defer onerror="tourStartupError(event)"></script>
 </head>
 <body>
 <!-- Gaming. Station-by-station flights captured in the full game. -->
@@ -64,7 +79,7 @@
    <div class="exposure">
     <video id="flight" muted playsinline disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
     <img id="still" src="media/flight/key0000.webp" width="1920" height="1060" alt="星途遊戲中的小星球，客輪正駛過環繞島嶼的跨海橋。" fetchpriority="high" data-source="client" data-subject="星途遊戲實景">
-    <img id="spin" src="media/turn/000.webp" alt="" width="720" height="720" draggable="false">
+    <img id="spin" alt="" width="720" height="720" draggable="false">
    </div>
    <div class="stars"><canvas id="sky" aria-hidden="true"></canvas></div>
    <div class="backstage" hidden><img alt=""></div>
@@ -82,8 +97,15 @@
     </span></span><span class="visually-hidden">，給高中生的 3D 升學探索遊戲</span></h1>
     <p class="lead">如果能先去未來走一趟呢？</p>
     <p class="description">在這款 3D 探索遊戲裡，從興趣走向 18 個學群與大學科系。</p>
-    <div class="actions"><button class="primary" data-jump="1"><svg><use href="#needle"/></svg>飛入星途</button>
-     <button class="watch" data-open="powers"><span><svg><use href="#play"/></svg></span>遇見角色</button></div>
+    <div class="launch">
+     <div class="actions"><button class="primary" data-jump="1"><svg><use href="#needle"/></svg>飛入星途</button>
+      <button class="watch" data-open="powers"><span><svg><use href="#play"/></svg></span>遇見角色</button></div>
+     <div id="preload">
+      <div class="preload-info"><span role="status">載入中</span><span class="percent num">0%</span></div>
+      <progress value="0" max="100" aria-label="導覽與影片載入進度"></progress>
+      <div class="preload-options" hidden><button id="retry-media">重新下載</button></div>
+     </div>
+    </div>
    </div>
    <div class="location" hidden>
     <h2></h2><p></p><div class="place-actions"></div>
@@ -117,7 +139,7 @@
   <footer class="visit-foot"><button class="prior"><svg><use href="#next"/></svg>上一幕</button><div class="ticks"></div><button class="later"><span>下一幕</span><svg><use href="#next"/></svg></button></footer>
  </div>
 </dialog>
-<audio id="music" src="media/orbit.ogg" loop preload="none"></audio>
+<audio id="music" loop preload="auto"></audio>
 <p role="status" class="visually-hidden" id="announcement"></p>
 <p role="alert" class="notice" hidden></p>
 <dialog id="panel" aria-labelledby="panel-title">

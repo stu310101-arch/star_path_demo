@@ -1,5 +1,20 @@
 /* The camera belongs to the street. An indoor visit has its own focus and gestures. */
 :root{--night-fall:#010713;--night-soft:#010714c9;--sky-glass:#101f36cc;--spot:#ffe7b5;--lens-shadow:#00061996}
+.launch{display:grid;grid-template-columns:minmax(0,1fr)}
+.launch .actions,#preload{grid-area:1/1}
+#preload{display:none;align-self:end;margin-bottom:6px;line-height:1.5}
+html:is([data-media-state=loading],[data-media-state=error]) :is(.intro .actions,.orbital,.scroll,.bar .tools){visibility:hidden}
+html:is([data-media-state=loading],[data-media-state=error]) #preload{display:block}
+.preload-info,.preload-options{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.preload-info{font-size:clamp(14px,1.05vw,18px);text-align:left;color:var(--color-ink-2)}
+.percent,#retry-media{color:var(--color-accent)}
+#preload progress{display:block;appearance:none;width:100%;height:4px;margin-top:12px;border:0;border-radius:4px;overflow:hidden;background:var(--color-rule);accent-color:var(--color-accent)}
+#preload progress::-webkit-progress-bar{background:var(--clear)}
+#preload progress::-webkit-progress-value{background:var(--color-accent)}
+#preload progress::-moz-progress-bar{background:var(--color-accent)}
+.preload-options button{font-size:clamp(14px,1.05vw,18px);text-decoration:underline;text-underline-offset:5px}
+[data-media-state=error] #preload{margin-top:18px}
+@media(max-height:680px){[data-media-state=error] .intro .description{display:none}}
 html,body{overflow-x:clip;overflow-y:hidden;overscroll-behavior:none}
 #story,.hero{height:100dvh;width:100%;overflow:hidden}
 .hero,.hero .planet,#visit .inside{touch-action:pinch-zoom}
@@ -52,7 +67,7 @@ body:not(.on-ground) .bar .map-link,body:not(.on-ground) .bar .making-link{margi
 .destination button small{display:block;font-size:14px;color:var(--color-muted);margin-top:3px}
 .destination svg{margin-left:auto;color:var(--color-accent)}
 #visit{inset:0;width:100%;height:100dvh;max-height:none;max-width:none;margin:0;border:0;border-radius:0;overflow:hidden;background:var(--night-fall);color:var(--color-ink);animation:none}
-#visit::backdrop{background:var(--night-fall)}
+#visit::backdrop{background:var(--clear)}
 .inside{position:relative;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;isolation:isolate;user-select:none}
 .still-life,.still-life::after{position:absolute;inset:0;z-index:-1}
 .still-life img{width:100%;height:100%;object-fit:cover;transition:filter .25s ease;filter:blur(16px);opacity:.24}
@@ -90,10 +105,10 @@ body:not(.on-ground) .bar .map-link,body:not(.on-ground) .bar .making-link{margi
 .zoom .enlarge svg{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top))}
 .zoom .enlarge:focus-visible{outline-offset:-3px}
 #visit.zoom .inside{touch-action:pan-x pan-y pinch-zoom}
-.inside,.still-life,#display{transition:opacity .19s ease-out}
-.turning #display,.turning .still-life,.departing .inside,.arriving .inside{opacity:0}
-#visit[open].arriving .inside{animation:enter-room .45s ease-out forwards}
-@keyframes enter-room{0%{transform:scale(1.04);opacity:0}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ #visit{transition:opacity .16s ease-out}
+ #visit.departing{opacity:0}
+}
 @media(min-aspect-ratio:17/9){
  #visit:not(.panorama,.zoom) #display{flex-direction:row;gap:3vw}
  #visit:not(.panorama,.zoom) .narration{width:27%;text-align:left}
@@ -204,7 +219,4 @@ body:not(.on-ground) .bar .map-link,body:not(.on-ground) .bar .making-link{margi
  .enlarge{height:34dvh}
  .location p{font-size:14px}
 }
-#visit.turning .still-life,#visit.turning #display{transition-duration:120ms}
-#visit.arriving .visit-foot{visibility:hidden}
 .hero .planet{touch-action:pinch-zoom}
-@media(prefers-reduced-motion:reduce){#visit.arriving .inside{opacity:1}}

@@ -1,6 +1,13 @@
-(() => {
+;(async () => {
   'use strict'
   const $ = s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s))
+  const media=window.tourMedia
+  if(!window.mapPoints||!window.studyGroups||!window.makeVisits||!window.createFlight){
+    throw Error('Missing tour scripts')
+  }
+  // Register navigation only once every file is available. No queued clicks,
+  // keyboard shortcuts or swipes can move the camera behind the loading screen.
+  await media.prepare()
   const names=['興趣輔導室','落點分析所','選校研究所','大學展覽館','校園生活誌','練功區']
   const planet=$('.planet'), orbit=$('.orbital'), spin=$('#spin')
   const pins=names.map((name,i)=>{
@@ -29,6 +36,10 @@
   const next=$('.scroll'),prev=$('.rewind'),black=$('.backstage')
   let still=$('#still'),photo=black.querySelector('img')
   const announce=$('#announcement'), visit=$('#visit'), trips=window.makeVisits(names)
+  for(const trip of trips)for(const item of trip.entries){
+    item.src=media.url(item.src)
+    if(item.back)item.back=media.url(item.back)
+  }
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
   const touch=matchMedia('(pointer:coarse)')
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x))
@@ -54,7 +65,7 @@
   ]
   const last=stops.length-1,labels=stops.map(s=>s.t||names[s.r])
   const locate=n=>stops.findIndex(s=>s.r===n)
-  const source=s=>s.b?'media/atlas/'+s.b+'.webp':'media/flight/key'+String(s.f).padStart(4,'0')+'.webp'
+  const source=s=>media.url(s.b?'media/atlas/'+s.b+'.webp':'media/flight/key'+String(s.f).padStart(4,'0')+'.webp')
   let active=0,pos=0,rotation=0,grab,rotationId,rotationGoal=0,angle=0,spinOK=true
   let dims,busy=false,journey,noticeTimer
   const note=text=>{
@@ -63,25 +74,19 @@
   }
   const engine=window.createFlight?.(lens)
   const canFly=()=>engine&&!reduce.matches&&!navigator.connection?.saveData
-  async function warm(index,dir,signal){
-    const a=stops[index],b=stops[index+dir],c=stops[index+2*dir]
-    if(!canFly()||!b||a.f===b.f)return
-    const ready=await engine.prepare(a.f,b.f)
-    // After the first interaction, let the next leg finish before fetching
-    // one more. Never compete with a new destination or the first page load.
-    if(ready&&signal&&!signal.aborted&&signal===journey.signal&&canFly()&&c&&b.f!==c.f){
-      engine.prepare(b.f,c.f,'low')
-    }
-  }
   const images=new Map()
   function prime(src){
     if(!images.has(src)){
       const img=new Image()
       img.src=src
-      images.set(src,img.decode().catch(()=>null))
+      images.set(src,img.decode().then(()=>img,()=>null))
+      if(images.size>5)images.delete(images.keys().next().value)
     }
     return images.get(src)
   }
+  music.src=media.url('media/orbit.ogg')
+  still.src=source(stops[0])
+  await Promise.all([still.decode(),prime(source(stops[1])),document.fonts.ready])
   function measure(){
     const r=planet.getBoundingClientRect(),{width:w,height:h}=$('.hero').getBoundingClientRect()
     dims={x:r.left+r.width/2,y:r.top+r.height/2,wh:r.width,w,h,
@@ -140,7 +145,6 @@
     if(!navigator.connection?.saveData&&active<last)prime(source(stops[active+1]))
     if(!navigator.connection?.saveData&&s.r!==undefined)prime(trips[s.r].entries[0].src)
   }
-  const delay=ms=>new Promise(done=>setTimeout(done,ms))
   function pause(){
     journey?.abort()
     lens.getAnimations().forEach(a=>a.cancel())
@@ -151,12 +155,11 @@
   }
   async function go(dest){
     postbox.hidden=true
-    if(visit.open)return
+    if(visit.open||visitBusy)return
     dest=clamp(dest,0,last)
     if(busy)pause()
     if(dest===active)return
     const current=stops[active],target=stops[dest],from=current.f,to=target.f
-    const dir=Math.sign(dest-active)
     const travel=canFly()&&Math.abs(dest-active)===1&&from!==to
     journey=new AbortController()
     const {signal}=journey
@@ -164,7 +167,6 @@
     lens.getAnimations().forEach(a=>a.cancel())
     if(active===0)resetSpin()
     if(document.activeElement.closest('.copy,.orbital'))story.focus({preventScroll:true})
-    document.body.classList.add('moving')
     const image=(target.b?photo:still).cloneNode(false)
     image.src=source(target)
     const loaded=image.decode().then(()=>true,()=>false)
@@ -178,13 +180,13 @@
       completed=await engine.play(from,to,signal,(time,first)=>{
         if(first){
           progress()
+          document.body.classList.add('moving')
           if(current.b){
             const fade=black.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-out'})
             fade.onfinish=()=>{if(journey.signal===signal&&!signal.aborted)black.hidden=true}
             signal.addEventListener('abort',()=>fade.cancel(),{once:true})
           }
           lens.style.opacity='1'
-          warm(dest,dir,signal)
         }
         // Between street stops the frame and sky do not move.
         if(reframe){
@@ -219,11 +221,8 @@
     if(locationCard.contains(document.activeElement)||document.activeElement.closest('[hidden]'))story.focus({preventScroll:true})
     document.body.classList.remove('moving')
     busy=false
-    if(!completed)warm(dest,dir,signal)
   }
   function step(dir){if(!busy)go(active+dir)}
-  prev.addEventListener('pointerenter',()=>{if(!busy)warm(active,-1)})
-  next.addEventListener('pointerenter',()=>{if(!busy)warm(active,1)})
   window.addEventListener('resize',()=>{measure();point(pos)})
   reduce.addEventListener('change',()=>{if(busy&&reduce.matches)pause()})
   window.addEventListener('pagehide',()=>music.pause())
@@ -241,7 +240,7 @@
     if(cache.has(n))return cache.get(n)
     const image=new Image()
     image.decoding='async'
-    image.src='media/turn/'+String(n).padStart(3,'0')+'.webp'
+    image.src=media.url('media/turn/'+String(n).padStart(3,'0')+'.webp')
     const decoded=image.decode().then(()=>image,()=>null)
     cache.set(n,decoded)
     if(cache.size>14)cache.delete(cache.keys().next().value)
@@ -293,7 +292,8 @@
   })
   // A visit never advances the outdoor camera. Its entire state is a local
   // page number within the selected building. Escape returns to its own door.
-  const displayArea=$('#display'), wall=$('.still-life img'), screen=$('.enlarge'), print=screen.querySelector('img')
+  const displayArea=$('#display'), screen=$('.enlarge')
+  let wall=$('.still-life img'),print=screen.querySelector('img')
   const titleInside=$('#where'), prior=$('.prior'), later=$('.later'), caption=$('.narration')
   let inside=null, page=0, visitBusy=false, requestId=0
   function zoom(value){
@@ -305,15 +305,31 @@
   async function look(at,first=false){
     if(!inside||visitBusy||at<0||at>=inside.entries.length)return
     const pair=inside.entries[at],id=++requestId
-    visitBusy=true;zoom(false)
-    visit.classList.add('turning')
+    visitBusy=true
     const bg=pair.wide||inside===trips[6]?pair.src:pair.back||inside.entries[0].src
-    await Promise.all([prime(pair.src),prime(bg),delay(reduce.matches?0:first?270:145)])
-    if(!visit.open||id!==requestId)return
-    page=at
-    wall.src=bg;print.src=pair.src
-    print.alt=inside.name+'，'+pair.label
     const plain=at===0||pair.wide||inside===trips[6]
+    // Paint the old view until both replacement nodes can be installed in one frame.
+    const backdrop=new Image(),picture=new Image()
+    backdrop.alt=''
+    backdrop.src=bg
+    if(!plain)picture.src=pair.src
+    try{
+      await Promise.all([backdrop.decode(),plain?null:picture.decode()])
+    }catch{
+      if(id!==requestId)return
+      visitBusy=false
+      if(first){inside=null;note('無法開啟場館，請再試一次。')}
+      else caption.querySelector('small').textContent='圖片無法顯示，請再試一次。'
+      return
+    }
+    if(id!==requestId)return
+    zoom(false)
+    page=at
+    wall.replaceWith(backdrop);wall=backdrop
+    if(!plain){
+      picture.alt=inside.name+'，'+pair.label
+      print.replaceWith(picture);print=picture
+    }
     visit.classList.toggle('panorama',plain)
     screen.hidden=plain
     caption.querySelector('h3').textContent=pair.label
@@ -328,31 +344,33 @@
     displayArea.scrollTop=0
     displayArea.scrollLeft=0
     caption.scrollTop=0
-    visit.classList.remove('turning');visitBusy=false
-    if(inside.entries[page+1]&&!navigator.connection?.saveData)prime(inside.entries[page+1].src)
+    if(first)visit.showModal()
+    visitBusy=false
+    const nextPage=inside.entries[page+1]
+    if(nextPage&&!navigator.connection?.saveData){
+      prime(nextPage.src)
+      if(nextPage.back)prime(nextPage.back)
+    }
   }
   function enter(index){
-    if(busy||panel.open||visit.open||index!==stops[active].r)return
+    if(busy||visitBusy||panel.open||visit.open||index!==stops[active].r)return
     inside=trips[index];page=0
     titleInside.textContent=inside.name
     $('.leave').lastChild.textContent=index===6?'回到橋上':'回到門口'
-    visit.classList.add('turning','arriving')
     $('.visit-number').textContent=''
     $('.ticks').replaceChildren()
-    visit.showModal()
     look(0,true)
-    setTimeout(()=>visit.classList.remove('arriving'),470)
   }
   function leave(){
     if(!visit.open||visit.classList.contains('departing'))return
-    ++requestId;zoom(false)
+    ++requestId;visitBusy=true;zoom(false)
     visit.classList.add('departing')
     setTimeout(()=>{
-      visit.close();visit.classList.remove('departing','turning','panorama')
+      visit.close();visit.classList.remove('departing','panorama')
       inside=null;visitBusy=false
       lockUntil=performance.now()+490
       $('.door')?.focus({preventScroll:true})
-    },reduce.matches?0:220)
+    },reduce.matches?0:165)
   }
   visit.addEventListener('cancel',e=>{e.preventDefault();if(visit.classList.contains('zoom'))zoom(false);else leave()})
   visit.addEventListener('click',e=>{
@@ -436,7 +454,7 @@
   function powerView(){
     const [id,name,skill,how]=powers[power]
     return '<div class="powers tabs">'+tabRow(powers.map(item=>item[1]),'power',power)+'</div>'+
-      '<article class="room demo"><div class="clip"><video playsinline muted preload="none" poster="media/'+id+'.webp" aria-label="'+name+skill+'實機示範" data-src="media/'+id+'.mp4"></video><button class="start-clip" aria-label="播放'+skill+'">'+icon('play')+'</button></div>'+
+      '<article class="room demo"><div class="clip"><video playsinline muted preload="auto" poster="'+media.url('media/'+id+'.webp')+'" aria-label="'+name+skill+'實機示範" src="'+media.url('media/'+id+'.mp4')+'"></video><button class="start-clip" aria-label="播放'+skill+'">'+icon('play')+'</button></div>'+
       '<div><h3>'+name+'的'+skill+'</h3><p>'+how+'</p><p class="fine">選擇角色後，點影片上的播放鍵觀看實機示範。</p></div></article>'
   }
   let group=0,opener=null,panelMode=''
@@ -486,7 +504,7 @@
     const frame=$('.manual-frame')
     const photo=frame.querySelector('img')
     photo.alt=alt
-    photo.src='media/phone/'+picture+'.webp'
+    photo.src=media.url('media/phone/'+picture+'.webp')
     const marker=frame.querySelector('i')
     ;['left','top','width','height'].forEach((key,i)=>marker.style[key]=(rect[i]*100)+'%')
     const [title,line1,line2]=$('.lesson-copy').children
@@ -549,6 +567,7 @@
     }
   })
   function openPanel(mode,index){
+    if(visitBusy)return
     const first=!panel.open
     if(first){if(busy)pause();opener=document.activeElement}
     if(mode==='study'&&index!=null)group=index
@@ -635,7 +654,7 @@
     else if('power' in d)openPanel('powers',+d.power)
     else if(el.classList.contains('start-clip')){
       const clip=body.querySelector('video')
-      clip.controls=true;el.hidden=true;clip.src=clip.dataset.src
+      clip.controls=true;el.hidden=true
       clip.play().catch(()=>{if(!clip.isConnected)return;el.hidden=false;clip.controls=false;body.querySelector('.fine').textContent='影片無法播放，請確認展示檔案已完整解壓縮。'})
     }
     else if('enterRoom' in d)enter(+d.enterRoom)
@@ -666,5 +685,5 @@
   })
   history.scrollRestoration='manual'
   measure();display()
-  warm(0,1)
-})()
+  document.documentElement.dataset.mediaState='ready'
+})().catch(window.tourStartupError)

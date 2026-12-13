@@ -1,51 +1,18 @@
-// Each direction is a contiguous, silent take. Keep a bounded window for
-// lookahead and immediate backtracking. Local files play without fetch.
+// All directions share the page's preloaded URLs. Release only decoder state.
 window.createFlight=function(video){
   if(!video.canPlayType('video/mp4; codecs="avc1.64002a"'))return null
-  const local=location.protocol==='file:'
-  const clips=new Map()
-  let objectURL
-  function prepare(from,to,priority='auto'){
-    const file='media/flight/'+from+'-'+to+'.mp4'
-    if(local)return Promise.resolve(file)
-    const src=file+'?v=2'
-    const cached=clips.get(src)
-    if(cached){
-      clips.delete(src)
-      clips.set(src,cached)
-      return cached.data
-    }
-    if(clips.size===4){
-      const oldest=clips.keys().next().value
-      clips.get(oldest).controller.abort()
-      clips.delete(oldest)
-    }
-    const controller=new AbortController()
-    const limit=setTimeout(()=>controller.abort(),15000)
-    const data=fetch(src,{signal:controller.signal,priority}).then(response=>response.ok?response.blob():null)
-      .catch(()=>null).then(blob=>{
-        clearTimeout(limit)
-        if(!blob&&clips.get(src)?.controller===controller)clips.delete(src)
-        return blob
-      })
-    clips.set(src,{controller,data})
-    return data
-  }
   function release(){
     if(!video.hasAttribute('src'))return
     video.pause()
     video.removeAttribute('src')
     video.load()
-    if(objectURL)URL.revokeObjectURL(objectURL)
-    objectURL=null
   }
-  async function play(from,to,signal,onFrame){
-    const data=await prepare(from,to,'high')
-    if(signal.aborted||!data)return false
+  function play(from,to,signal,onFrame){
+    if(signal.aborted)return false
     release()
     video.muted=true
     video.preload='auto'
-    video.src=local?data:(objectURL=URL.createObjectURL(data))
+    video.src=window.tourMedia.url('media/flight/'+from+'-'+to+'.mp4')
     // Use presented frames as the clock for the globe and the letterbox.
     // Keep the departure image visible until the decoder has a real frame.
     return new Promise(resolve=>{
@@ -100,5 +67,5 @@ window.createFlight=function(video){
       video.addEventListener('error',finish)
     })
   }
-  return {prepare,play,release}
+  return {play,release}
 }
