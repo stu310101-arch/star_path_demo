@@ -24,9 +24,10 @@
   }
   place(0)
   const story=$('#story'), music=$('#music'), panel=$('#panel'), body=$('#panel-body')
-  const lens=$('#terrain'),still=$('#still'),orbitImage=$('.exposure'),sky=$('.stars'),veil=$('.veil')
+  const lens=$('#flight'),orbitImage=$('.exposure'),sky=$('.stars')
   const intro=$('.intro'),ending=$('.ending'),locationCard=$('.location'),voice=$('.voice')
-  const next=$('.scroll'),prev=$('.rewind'),black=$('.backstage'),photo=black.querySelector('img')
+  const next=$('.scroll'),prev=$('.rewind'),black=$('.backstage')
+  let still=$('#still'),photo=black.querySelector('img')
   const announce=$('#announcement'), visit=$('#visit'), trips=window.makeVisits(names)
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
   const touch=matchMedia('(pointer:coarse)')
@@ -53,15 +54,19 @@
   ]
   const last=stops.length-1,labels=stops.map(s=>s.t||names[s.r])
   const locate=n=>stops.findIndex(s=>s.r===n)
-  const source=s=>s.b?'media/atlas/'+s.b+'.webp':s.f===1080?'media/voyage/horizon.webp':'media/voyage/key'+String(s.f).padStart(4,'0')+'.webp'
+  const source=s=>s.b?'media/atlas/'+s.b+'.webp':'media/flight/key'+String(s.f).padStart(4,'0')+'.webp'
   let active=0,pos=0,rotation=0,grab,rotationId,rotationGoal=0,angle=0,spinOK=true
-  let dims,move=0,busy=false,flightId=0,failed=false,noticeTimer
+  let dims,busy=false,journey,noticeTimer
   const note=text=>{
     const el=$('.notice');el.textContent=text;el.hidden=false
     clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el.hidden=true,4000)
   }
-  const engine=window.createTerrain(lens,()=>{failed=true})
-  if(!engine)failed=true
+  const engine=window.createFlight?.(lens)
+  const canFly=()=>engine&&!reduce.matches&&!navigator.connection?.saveData
+  function warm(index,dir){
+    const a=stops[index],b=stops[index+dir]
+    if(canFly()&&b&&a.f!==b.f)engine.prepare(a.f,b.f)
+  }
   const images=new Map()
   function prime(src){
     if(!images.has(src)){
@@ -76,26 +81,30 @@
     dims={x:r.left+r.width/2,y:r.top+r.height/2,wh:r.width,w,h,
       fy:h*(w<=h?.455:.50),fh:w<=h?Math.max(h*.87,w/1.81132):Math.max(h*1.01,w*1.01/1.81132)}
   }
+  const framing=frame=>smooth(clamp(Math.min(frame/65,(1134-frame)/72)))
   function point(frame){
     pos=frame
-    const dive=smooth(clamp(Math.min(frame/65,(1134-frame)/72)))
+    const dive=framing(frame)
     const {x,y,wh,w,fy,fh}=dims
     orbitImage.style.transform='translate3d(calc(-50% + '+((w/2-x)*dive)+'px),calc(-50% + '+((fy-y)*dive)+'px),0) scale('+(mix(wh,fh,dive)/wh)+')'
     sky.style.opacity=1-smooth(clamp(Math.min(frame,1134-frame)/57))
-    veil.style.opacity=dive
     document.body.style.setProperty('--travel',dive)
     document.body.classList.toggle('on-ground',frame>36&&frame<1106)
   }
-  function display(){
+  function display(image){
     const s=stops[active], end=active===last
     const title=labels[active]
     point(s.f)
-    lens.style.opacity='0';still.style.opacity='1'
-    still.alt=title
-    if(s.b)photo.src=source(s)
-    else still.src=source(s)
+    // Install the actual decoded node, not just its URL. Updating the old
+    // img.src can leave its previous pixels on screen for another paint.
+    if(image){
+      if(s.b){photo.replaceWith(image);photo=image}
+      else{still.replaceWith(image);still=image}
+    }
+    lens.style.opacity='0'
     black.hidden=!s.b
     if(s.b)photo.alt=title
+    else still.alt=title
     orbit.inert=active!==0;orbit.style.opacity=active===0?1:0
     intro.hidden=active!==0;ending.hidden=!end
     locationCard.hidden=active===0||end
@@ -127,75 +136,88 @@
   }
   const delay=ms=>new Promise(done=>setTimeout(done,ms))
   function pause(){
-    ++flightId;cancelAnimationFrame(move)
+    journey?.abort()
+    lens.getAnimations().forEach(a=>a.cancel())
+    engine?.release()
     busy=false
-    document.body.classList.remove('moving','shade-out','loading-view')
+    document.body.classList.remove('moving','loading-view')
     if(dims)display()
   }
-  function go(dest){
+  async function go(dest){
     postbox.hidden=true
     if(visit.open)return
     dest=clamp(dest,0,last)
     if(busy)pause()
     if(dest===active)return
     const current=stops[active],target=stops[dest],from=current.f,to=target.f
-    const id=++flightId,edge=Math.abs(dest-active)===1
-    const travel=edge&&!failed&&!reduce.matches&&!current.b&&!target.b&&from!==to
-    const resume=edge&&!failed&&!reduce.matches&&((active===12&&dest===13)||(active===13&&dest===12))
+    const dir=Math.sign(dest-active)
+    const travel=canFly()&&Math.abs(dest-active)===1&&from!==to
+    journey=new AbortController()
+    const {signal}=journey
     busy=true
+    lens.getAnimations().forEach(a=>a.cancel())
     if(active===0)resetSpin()
     if(document.activeElement.closest('.copy,.orbital'))story.focus({preventScroll:true})
     document.body.classList.add('moving')
-    const loaded=prime(source(target))
-    const loadNotice=setTimeout(()=>{if(id===flightId&&busy)document.body.classList.add('loading-view')},460)
+    const image=(target.b?photo:still).cloneNode(false)
+    image.src=source(target)
+    const loaded=image.decode().then(()=>true,()=>false)
+    const warn=()=>document.body.classList.add('loading-view')
+    let loadNotice=setTimeout(warn,460)
     function progress(){clearTimeout(loadNotice);document.body.classList.remove('loading-view')}
-    async function finish(){
-      await loaded
-      if(id!==flightId)return
-      progress();active=dest;display()
-      if(locationCard.contains(document.activeElement)||document.activeElement.closest('[hidden]'))story.focus({preventScroll:true})
-      document.body.classList.remove('shade-out','moving')
-      busy=false
+    signal.addEventListener('abort',progress,{once:true})
+    let completed=false
+    if(travel){
+      const reframe=framing(from)!==framing(to)
+      completed=await engine.play(from,to,signal,(time,first)=>{
+        if(first){
+          progress()
+          if(current.b){
+            const fade=black.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-out'})
+            fade.onfinish=()=>{if(journey.signal===signal&&!signal.aborted)black.hidden=true}
+            signal.addEventListener('abort',()=>fade.cancel(),{once:true})
+          }
+          lens.style.opacity='1'
+          warm(dest,dir)
+        }
+        // Between street stops the frame and sky do not move.
+        if(reframe){
+          const ramp=.18,edge=Math.min(time,1-time)
+          const distance=edge<ramp?edge*edge/(2*ramp):edge-ramp/2
+          const t=distance/(1-ramp)
+          point(mix(from,to,time<.5?t:1-t))
+        }
+      })
     }
-    async function separate(){
-      document.body.classList.add('shade-out')
-      if(!reduce.matches)await delay(210)
-      if(id===flightId)finish()
+    if(signal.aborted)return
+    progress()
+    loadNotice=setTimeout(warn,460)
+    let limit
+    const timeout=new Promise(resolve=>{limit=setTimeout(()=>resolve(false),6000)})
+    const ready=await Promise.race([loaded,timeout])
+    clearTimeout(limit)
+    if(signal.aborted)return
+    if(!ready){
+      pause()
+      note('這一站的圖片暫時無法載入，請再試一次。')
+      return
     }
-    if(!travel&&!resume){separate();return}
-    const duration=clamp(Math.abs(to-from)*17,1450,2650)
-    let start=performance.now(),elapsed=0,waited=0
-    async function glide(now){
-      if(id!==flightId)return
-      if(failed||reduce.matches){separate();return}
-      const slice=Math.min(50,Math.max(0,now-start))
-      start=now
-      const k=clamp((elapsed+slice)/duration)
-      const frame=mix(from,to,smooth(k))
-      if(!engine.ready(frame)){
-        waited+=slice
-        if(waited>650){document.body.classList.add('loading-view')}
-        if(waited>9000){separate();return}
-        move=requestAnimationFrame(glide);return
-      }
-      if(elapsed===0&&current.b){
-        document.body.classList.add('shade-out')
-        await delay(210)
-        if(id!==flightId)return
-        black.hidden=true
-        document.body.classList.remove('shade-out')
-      }
-      progress();waited=0;elapsed+=slice
-      engine.draw(frame);point(frame)
-      lens.style.opacity='1';still.style.opacity='0'
-      if(k<1)move=requestAnimationFrame(glide)
-      else if(target.b)separate()
-      else finish()
-    }
-    move=requestAnimationFrame(glide)
+    progress()
+    active=dest
+    display(image)
+    if(completed&&!reduce.matches&&!target.b){
+      // Keep the last frame on top as the full resolution photo takes over.
+      const fade=lens.animate([{opacity:1},{opacity:0}],{duration:120,easing:'ease-out'})
+      fade.onfinish=()=>{if(journey.signal===signal)engine.release()}
+    }else if(travel)engine.release()
+    if(locationCard.contains(document.activeElement)||document.activeElement.closest('[hidden]'))story.focus({preventScroll:true})
+    document.body.classList.remove('moving')
+    busy=false
+    if(!completed)warm(dest,dir)
   }
   function step(dir){if(!busy)go(active+dir)}
-  window.addEventListener('resize',()=>{measure();engine?.resize();point(pos)})
+  window.addEventListener('resize',()=>{measure();point(pos)})
+  reduce.addEventListener('change',()=>{if(busy&&reduce.matches)pause()})
   window.addEventListener('pagehide',()=>music.pause())
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){music.pause();panel.querySelector('video')?.pause()}
@@ -635,6 +657,6 @@
     if(e.code==='Escape'&&busy)pause()
   })
   history.scrollRestoration='manual'
-  measure();engine?.resize();display()
-  if(!navigator.connection?.saveData&&!failed&&!reduce.matches)engine.warm()
+  measure();display()
+  warm(0,1)
 })()

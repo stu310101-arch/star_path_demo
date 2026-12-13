@@ -33,13 +33,18 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;strok
 .frame{background-color:var(--color-paper);z-index:-1;isolation:isolate;pointer-events:none}
 .exposure,.orbital{position:absolute;top:var(--cy);left:var(--cx);height:var(--orb);width:var(--orb);transform:translate(-50%,-50%)}
 .exposure>*{height:100%;max-width:none;width:auto;position:absolute;inset:0 auto auto 50%;transform:translateX(-50%)}
-#terrain,#spin{opacity:0;pointer-events:none}
-#terrain,#still{width:181.132%;object-fit:cover}
+#flight,#spin{opacity:0;pointer-events:none}
+#flight,#still{width:181.132%;object-fit:cover}
+#flight{z-index:1}
 #spin{width:100%}
 .stars{mix-blend-mode:screen;pointer-events:none;background:radial-gradient(ellipse at var(--cx) var(--cy),var(--color-paper-3),var(--clear) 70%)}
 .stars.ready{background:none}
 .stars canvas{width:100%;height:100%}
-.veil{opacity:0}
+/* Keep the vignette rasterized at the smallest nonzero alpha. Creating it
+   on the first moving frame interrupts the initial descent on cold GPUs. */
+.veil{opacity:max(.004,var(--travel));will-change:opacity}
+.stars{will-change:opacity}
+.bar,.moving .exposure{will-change:transform}
 .planet,#pins{position:absolute;inset:0}
 .planet{cursor:grab;touch-action:pan-y pinch-zoom;clip-path:circle(46%);border-radius:50%}
 .planet:focus-visible{box-shadow:inset 0 0 0 calc(var(--orb)*.043) var(--color-focus);outline:none}
@@ -67,7 +72,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;strok
 .watch svg{width:16px;height:16px}
 /* The edge of the picture closes in as the camera descends. */
 body{--travel:0;--matte-size:clamp(42px,7.5dvh,96px)}
-.bar{top:calc(var(--top) * (1 - var(--travel)) + var(--travel) * max(env(safe-area-inset-top), (var(--matte-size) - 48px) / 2));text-shadow:0 1px 6px var(--shadow);pointer-events:none}
+.bar{top:var(--top);transform:translateY(calc(var(--travel) * (max(env(safe-area-inset-top), (var(--matte-size) - 48px) / 2) - var(--top))));text-shadow:0 1px 6px var(--shadow);pointer-events:none}
 .bar>*{pointer-events:auto}
 .bar .game{opacity:calc(1 - var(--travel))}
 .bar .game:focus-visible,.bar .game:hover{opacity:1}
@@ -264,8 +269,6 @@ kbd{font:500 1em var(--font-body);color:var(--color-accent)}
 .whole{white-space:nowrap}
 .hero{touch-action:pan-y pinch-zoom;user-select:none}
 .hero img{-webkit-user-drag:none}
-#terrain{pointer-events:none;z-index:1}
-#terrain:not(.live){visibility:hidden}
 #spin{z-index:2}
 .powers{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:24px}
 .clip{display:grid;place-items:center;aspect-ratio:16/9;background:var(--color-paper);border-radius:12px;overflow:clip}

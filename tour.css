@@ -1,6 +1,6 @@
 /* The camera belongs to the street. An indoor visit has its own focus and gestures. */
 :root{--night-fall:#010713;--night-soft:#010714c9;--sky-glass:#101f36cc;--spot:#ffe7b5;--lens-shadow:#00061996}
-html,body{overflow:hidden;overscroll-behavior:none}
+html,body{overflow-x:clip;overflow-y:hidden;overscroll-behavior:none}
 #story,.hero{height:100dvh;width:100%;overflow:hidden}
 .hero,.hero .planet,#visit .inside{touch-action:pinch-zoom}
 .hero .planet{cursor:grab}
@@ -16,8 +16,6 @@ body:not(.on-ground) .bar .map-link,body:not(.on-ground) .bar .making-link{margi
 .frame::after,.frame::before{background:var(--night-fall)}
 .backstage{position:absolute;inset:0;z-index:0}
 .backstage img{width:100%;height:100%;object-fit:cover}
-.hero::after{content:"";position:absolute;inset:0;background:var(--night-fall);z-index:3;pointer-events:none;opacity:0;transition:opacity 280ms ease-out}
-.shade-out .hero::after{opacity:1;transition-duration:190ms}
 .location{position:absolute;inset:auto var(--gutter) calc(var(--matte-size) + 2.1dvh);max-width:900px;margin-inline:auto;text-align:center;pointer-events:none;text-shadow:0 2px 8px var(--shadow)}
 .location h2{font:500 clamp(30px,3.25vw,58px)/1.26 var(--font-body);letter-spacing:.05em;color:var(--color-ink)}
 .location p{font-size:clamp(17px,1.38vw,24px);line-height:1.6;letter-spacing:.035em;margin:1.55dvh auto 0;max-width:34em;color:var(--color-ink-2);text-wrap:balance}

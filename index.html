@@ -10,21 +10,21 @@
   <meta property="og:type" content="website"><meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="星途 Little World｜一場尋找大學方向的星球之旅">
   <meta property="og:description" content="從興趣、學群到選校，跟著鏡頭走進星途的六座場館。">
-  <meta property="og:image" content="https://stu310101-arch.github.io/star_path_demo/media/voyage/key0000.webp">
+  <meta property="og:image" content="https://stu310101-arch.github.io/star_path_demo/media/flight/key0000.webp">
   <meta property="og:url" content="https://stu310101-arch.github.io/star_path_demo/">
   <link rel="canonical" href="https://stu310101-arch.github.io/star_path_demo/">
   <link rel="icon" href="compass.svg" type="image/svg+xml">
-  <link rel="preload" href="media/voyage/key0000.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="media/flight/key0000.webp" as="image" fetchpriority="high">
 
-  <link rel="stylesheet" href="style.css?v=voyage3">
+  <link rel="stylesheet" href="style.css?v=flight1">
   <script src="data/groups.js" defer></script><script src="data/points.js" defer></script>
-  <script src="media/voyage/path.js" defer></script><script src="terrain.js?v=voyage3" defer></script>
-  <link rel="stylesheet" href="tour.css">
+  <script src="flight.js?v=flight1" defer></script>
+  <link rel="stylesheet" href="tour.css?v=flight1">
   <link rel="stylesheet" href="guide.css">
-  <script src="sky.js" defer></script><script src="visits.js" defer></script><script src="main.js?v=voyage3" defer></script>
+  <script src="sky.js" defer></script><script src="visits.js" defer></script><script src="main.js?v=flight1" defer></script>
 </head>
 <body>
-<!-- Gaming. Full-tier calibrated depth views and a scroll-controlled lens. Game palette from the night sky, enamel and brass. -->
+<!-- Gaming. Station-by-station flights captured in the full game. -->
 <a href="#story" class="skip">跳至導覽</a>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.6q0-2 1.8-1L21 11q1.7 1 0 2L7.8 20.4Q6 21.4 6 19.4Z" fill="currentColor" stroke="none"/></symbol>
@@ -62,8 +62,8 @@
  <section class="hero" data-enter aria-label="星途互動導覽">
   <div class="frame" data-kind="product">
    <div class="exposure">
-    <canvas id="terrain" aria-hidden="true"></canvas>
-    <img id="still" src="media/voyage/key0000.webp" width="1920" height="1060" alt="星途遊戲中的小星球，客輪正駛過環繞島嶼的跨海橋。" fetchpriority="high" data-source="client" data-subject="星途遊戲實景">
+    <video id="flight" muted playsinline disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+    <img id="still" src="media/flight/key0000.webp" width="1920" height="1060" alt="星途遊戲中的小星球，客輪正駛過環繞島嶼的跨海橋。" fetchpriority="high" data-source="client" data-subject="星途遊戲實景">
     <img id="spin" src="media/turn/000.webp" alt="" width="720" height="720" draggable="false">
    </div>
    <div class="stars"><canvas id="sky" aria-hidden="true"></canvas></div>
