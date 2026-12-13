@@ -1,6 +1,6 @@
 /* Hallmark · shape: orbital journey · genre: playful · theme: custom · job: try · idea: "Follow a school question across the actual planet" · vibe: "celestial brass and quiet blue" · hero: interactive globe · nav: on demand · footer: descent cue · imagery: product · signature: Six venues in the orbit · axes: navy/serif/brass · posture: interactive tour · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V4 · weakest: R, compose the sky and globe again for portrait projection. */
-@import url("tokens.css");
+@import url("tokens.css?v=voyage2");
 @import url("base.css");
 html{scrollbar-width:none;overscroll-behavior-y:none}
 body{line-height:1.65;--gutter:clamp(28px,4.85vw,92px)}

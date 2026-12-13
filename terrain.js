@@ -122,7 +122,7 @@ window.createTerrain=function(canvas,onFailure){
     if(loaded.has(id))return
     loaded.add(id)
     const script=document.createElement('script')
-    script.src='media/route/'+id+'.js'
+    script.src='media/voyage/'+id+'.js'
     script.onload=()=>script.remove();script.onerror=fail
     document.head.append(script)
   }
@@ -185,7 +185,7 @@ window.createTerrain=function(canvas,onFailure){
     const a=indices[lo],b=indices[hi]
     const okA=assets.has(a),okB=assets.has(b)
     if(!okA&&!okB)return false
-    const j=Math.floor(n),p=path.poses[j],q=path.poses[Math.min(j+1,720)]
+    const j=Math.floor(n),p=path.poses[j],q=path.poses[Math.min(j+1,path.poses.length-1)]
     const pose=p.map((v,i)=>v+(q[i]-v)*(n-j))
     const t=a===b?1:(n-a)/(b-a)
     gl.viewport(0,0,canvas.width,canvas.height)
@@ -207,7 +207,7 @@ window.createTerrain=function(canvas,onFailure){
       target=value
       const b=indices.findIndex(n=>n>=value),a=Math.max(0,b-1)
       prepare(a);prepare(b)
-      return assets.has(indices[a])||assets.has(indices[b])
+      return assets.has(indices[a])&&assets.has(indices[b])
     },
     warm(){prepare(0);prepare(1)},
     resize(){

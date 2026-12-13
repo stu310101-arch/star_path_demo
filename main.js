@@ -6,6 +6,7 @@
   const pins=names.map((name,i)=>{
     const pin=document.createElement('button')
     pin.dataset.room=i
+    pin.setAttribute("aria-label","飛往"+name)
     pin.innerHTML='<i></i><span>'+name+'</span>'
     $('#pins').append(pin)
     return pin
@@ -22,211 +23,182 @@
     planet.setAttribute('aria-valuetext',n*2+' 度')
   }
   place(0)
-  const scene=all('.scene'),lens=$('#terrain'), still=$('#still')
   const story=$('#story'), music=$('#music'), panel=$('#panel'), body=$('#panel-body')
-  const stops=[0,138,245,346,556,720], last=stops.at(-1)
-  const labels=['星球上空','湖畔鐘樓','跨海大橋','選校研究所','黃昏的校園','星夜']
-  const landmarks=['白天的星途小星球','湖畔興趣輔導室與鐘樓','跨越海面的橋與兩岸步道','紅瓦屋頂的選校研究所','黃昏的大學展覽館','燈火亮起的星途小星球']
-  const next=$('.scroll'), nextLabel=next.querySelector('span'), voice=$('.voice')
-  const touch=matchMedia('(pointer:coarse)')
-  const line=$('#discovery'), shared=line.textContent
-  const bridge=$('#bridge'),answer=$('#answer'),launch=$('.bar .game')
-  function clearChoice(){
-    line.textContent=shared
-    bridge.hidden=false;answer.hidden=true
-  }
-  // Subtitle windows use positions along the camera path. They run equally well in reverse.
-  const interludes=[
-    [33,100,'「你以後想讀什麼？」'],
-    [389,463,'如果每天都走這條路去上課⋯⋯'],
-    [607,680,'天黑了，還有好多地方沒去。']
-  ]
-  const windows=[[0,0,11,38],[98,115,164,187],[189,211,272,294],[295,316,369,389],[475,504,580,606],[675,702,720,720]]
-  function fade(n,lo,a,b,hi){
-    if(n<a)return smooth(clamp((n-lo)/(a-lo)))
-    if(n>b)return smooth(clamp((hi-n)/(hi-b)))
-    return 1
-  }
+  const lens=$('#terrain'),still=$('#still'),orbitImage=$('.exposure'),sky=$('.stars'),veil=$('.veil')
+  const intro=$('.intro'),ending=$('.ending'),locationCard=$('.location'),voice=$('.voice')
+  const next=$('.scroll'),prev=$('.rewind'),black=$('.backstage'),photo=black.querySelector('img')
+  const announce=$('#announcement'), visit=$('#visit'), trips=window.makeVisits(names)
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
-  const portrait=matchMedia('(max-aspect-ratio:1/1)')
+  const touch=matchMedia('(pointer:coarse)')
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x))
   const mix=(a,b,t)=>a+(b-a)*t
-  const smooth=(t)=>t*t*(3-2*t)
-  const stills=stops.map(n=>'media/key'+String(n).padStart(4,'0')+'.webp')
-  const announce=$('#announcement')
-
-  let pos=0,active=0,goal=0,failed=false
-  let dims,space,paintId,anim,justScrolled=-1
-  let rotation=0,grab,rotationId,rotationGoal=0,angle=0,spinOK=true
-  let noticeTimer
-  function note(text){
-    const el=$('.notice')
-    el.textContent=text; el.hidden=false
-    clearTimeout(noticeTimer)
-    noticeTimer=setTimeout(()=>el.hidden=true,4500)
+  const smooth=t=>t*t*(3-2*t)
+  const stops=[
+    {f:0,t:'星球上空'},
+    {f:138,r:0,p:'不知道以後想讀什麼？從湖畔的兩張書桌開始，看看自己的興趣能帶你去哪裡。'},
+    {f:245,r:6,t:'跨海大橋',p:'橋面如何承重，岸邊的步道又該怎麼設計？同一座橋，連起工程與建築設計兩個學群。'},
+    {f:346,r:2,p:'土木工程和景觀設計都喜歡？走進紅磚拱廊，讓星圖羅盤帶你找到科系，再攤開來比較。'},
+    {f:502,r:1,p:'沿著燈塔走進港口。帶一份模擬考成績，試試它在不同學年度能通過哪些篩選門檻。'},
+    {f:658,r:4,p:'「讀景觀設計，真的常去戶外嗎？」走進林間的交流花園，看看大家怎麼聊科系和大學生活。'},
+    {f:814,r:5,p:'水車旁的工坊裡，可以練單字、下圍棋，也能在梵谷的《星夜》前停一會兒。'},
+    {f:970,r:3,p:'如果每天來這裡上課呢？走進雙尖塔下的展覽館，從校園縮景、交通和校風想像未來的一天。'},
+    {f:970,b:'area-3-3',t:'從鐘面到玫瑰窗',p:'湖畔鐘樓的十二道刻度，到了學院，變成分隔三色玻璃的黃銅輻條。團隊在 Godot 量好地塊，用 Blender 和 Python 建模，再把 GLB 模型放回街區。'},
+    {f:970,b:'area-3-0',t:'滿血版的正午',p:'留意尖塔、窗框和腳下的樹影。滿血版保留完整模型與細緻材質，抗鋸齒最高可開至 8 倍。適合效能充足的電腦。',size:'滿血 · 約 943 MiB'},
+    {f:970,b:'high',t:'同一座塔，換成高階',p:'保留場館、角色、亮窗與陰影，改用較小的貼圖和預先建好的遊戲攤。一般電腦可以從這裡開始。高階與滿血會先備齊街區、室內和音樂。',size:'高階 · 約 467 MiB'},
+    {f:970,b:'low',t:'把星球裝進手機',p:'低階版把明暗預先畫進模型，關閉即時陰影。先準備約 58 MiB 的世界與角色，室內與音樂在背景下載。六館和十款遊戲攤都在。',size:'低階 · 約 125 MiB'},
+    {f:970,b:'area-3-4',t:'十分鐘，過完一天',p:'回到滿血版，陽光退去，街燈與窗光接手。走進室內，戶外時鐘暫停。選星語法師，站穩後長按跳躍鍵 0.85 秒就能切換正午與午夜。'},
+    {f:1080,t:'走到星球背面，怎麼沒掉下去？',p:'在 Godot 4.7.2 裡，GDScript 會從球心算出腳下的方向。每走一步，角色的上方跟著改變，重力始終指向球心。靠近街區時才載入細節。'},
+    {f:1134,t:'星途怎麼跑進瀏覽器？',p:'Godot 把遊戲匯出成網頁版。WebAssembly 執行遊戲邏輯，WebGL 2 畫出 3D 世界。從 GitHub Pages 進站後，大型素材由 Cloudflare 傳送，驗證後留在瀏覽器裡重用。'},
+    {f:1134,t:'星夜'}
+  ]
+  const last=stops.length-1,labels=stops.map(s=>s.t||names[s.r])
+  const locate=n=>stops.findIndex(s=>s.r===n)
+  const source=s=>s.b?'media/atlas/'+s.b+'.webp':s.f===1080?'media/voyage/horizon.webp':'media/voyage/key'+String(s.f).padStart(4,'0')+'.webp'
+  let active=0,pos=0,rotation=0,grab,rotationId,rotationGoal=0,angle=0,spinOK=true
+  let dims,move=0,busy=false,flightId=0,failed=false,noticeTimer
+  const note=text=>{
+    const el=$('.notice');el.textContent=text;el.hidden=false
+    clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el.hidden=true,4000)
+  }
+  const engine=window.createTerrain(lens,()=>{failed=true})
+  if(!engine)failed=true
+  const images=new Map()
+  function prime(src){
+    if(!images.has(src)){
+      const img=new Image()
+      img.src=src
+      images.set(src,img.decode().catch(()=>null))
+    }
+    return images.get(src)
   }
   function measure(){
-    const r=planet.getBoundingClientRect(), stage=$('.hero').getBoundingClientRect()
-    const {width:w,height:h}=stage, tall=portrait.matches
-    const height=tall ? Math.max(h*.87,w/1.81132) : Math.max(h*1.01, w*1.01/1.81132)
-    dims={x:r.left+r.width*.5,y:r.top+r.height*.5,wh:r.width,
-      fx:w*.5,fy:h*(tall?.455:.50),fh:height}
-    space=Math.round(Math.max(570,h*(touch.matches?1.32:1.67)))
-    story.style.height=(5*space+h)+'px'
+    const r=planet.getBoundingClientRect(),{width:w,height:h}=$('.hero').getBoundingClientRect()
+    dims={x:r.left+r.width/2,y:r.top+r.height/2,wh:r.width,w,h,
+      fy:h*(w<=h?.455:.50),fh:w<=h?Math.max(h*.87,w/1.81132):Math.max(h*1.01,w*1.01/1.81132)}
   }
-  function frameAt(p){
-    let i=Math.min(4,Math.floor(p))
-    return mix(stops[i],stops[i+1],p-i)
-  }
-  function syncScroll(){
-    justScrolled=Math.round(pos*space)
-    window.scrollTo({top:justScrolled,behavior:'instant'})
-    justScrolled=window.scrollY
-  }
-  const engine=window.createTerrain(lens,()=>{
-    failed=true
-    paint(pos)
-    note('無法使用 3D 運鏡，仍可滑動瀏覽各站實景。')
-  })
-  if(!engine)failed=true
-  engine?.resize()
-  const warm=()=>{if(!reduce.matches&&!failed)engine.warm()}
-  const preloads=new Map()
-  function preloadStill(index){
-    if(preloads.has(index))return
-    const shot=new Image()
-    shot.src=stills[index];preloads.set(index,shot)
-  }
-  still.addEventListener('load',()=>{
-    if(still.getAttribute('src')===stills[active]&&(reduce.matches||failed||Math.abs(pos-active)<.0001)){
-      lens.style.opacity='0';still.style.opacity='1'
-    }
-  })
-  const rail=$('.track span'), exposure=$('.exposure'), sky=$('.stars'), veil=$('.veil')
-  function paint(p){
-    pos=clamp(p,0,5)
-    const idx=Math.round(pos)
-    if(active!==idx){
-      const focus=scene[active].contains(document.activeElement)
-      scene[active].hidden=true
-      active=idx;scene[idx].hidden=false
-      if(focus)story.focus({preventScroll:true})
-      still.alt=landmarks[idx]
-      announce.textContent=labels[idx]+'。'+scene[idx].textContent.trim()
-    }
-    const f=frameAt(pos)
-    const staticMode=reduce.matches||failed
-    const frame=staticMode?stops[idx]:f
-    const dive=smooth(clamp(Math.min(frame/65,(720-frame)/72)))
-    const out=start=>clamp(Math.min(frame,720-frame)/start)
-    const {x,y,wh,fx,fy,fh}=dims
-    const height=mix(wh,fh,dive)
-    const px=mix(x,fx,dive),py=mix(y,fy,dive)
-    exposure.style.transform='translate3d(calc(-50% + '+(px-x)+'px),calc(-50% + '+(py-y)+'px),0) scale('+(height/wh)+')'
-    sky.style.opacity=1-smooth(out(57))
+  function point(frame){
+    pos=frame
+    const dive=smooth(clamp(Math.min(frame/65,(1134-frame)/72)))
+    const {x,y,wh,w,fy,fh}=dims
+    orbitImage.style.transform='translate3d(calc(-50% + '+((w/2-x)*dive)+'px),calc(-50% + '+((fy-y)*dive)+'px),0) scale('+(mix(wh,fh,dive)/wh)+')'
+    sky.style.opacity=1-smooth(clamp(Math.min(frame,1134-frame)/57))
     veil.style.opacity=dive
     document.body.style.setProperty('--travel',dive)
-    launch.hidden=dive>.87||idx===5
-    const strength=staticMode?1:fade(frame,...windows[idx])
-    const opening=idx===0?strength:0
-    orbit.style.opacity=opening
-    orbit.inert=opening<.7
-    scene[idx].style.opacity=strength
-    scene[idx].style.transform='translateY('+((1-strength)*(frame<stops[idx]?12:-12))+'px)'
-    if(strength<.2&&scene[idx].contains(document.activeElement))story.focus({preventScroll:true})
-    scene[idx].inert=strength<.2
-    const cue=!staticMode&&interludes.find(([a,b])=>frame>a&&frame<b)
-    if(cue){
-      const [a,b,text]=cue
-      if(voice.textContent!==text)voice.textContent=text
-      voice.style.opacity=fade(frame,a,a+15,b-15,b)
-    }else voice.style.opacity=0
-    rail.style.transform='scaleX('+(pos/5)+')'
-    const end=idx===5&&strength>.5
-    const beginning=idx===0&&strength>.5
-    next.dataset.step=end?'-5':'1'
-    const hint=end?'重返星空':beginning?(touch.matches?'向上滑動，飛入星途':'向下捲動，飛入星途'):''
-    if(nextLabel.textContent!==hint)nextLabel.textContent=hint
-    next.setAttribute('aria-label',hint||'繼續飛行')
+    document.body.classList.toggle('on-ground',frame>36&&frame<1106)
+  }
+  function display(){
+    const s=stops[active], end=active===last
+    const title=labels[active]
+    point(s.f)
+    lens.style.opacity='0';still.style.opacity='1'
+    still.alt=title
+    if(s.b)photo.src=source(s)
+    else still.src=source(s)
+    black.hidden=!s.b
+    if(s.b)photo.alt=title
+    orbit.inert=active!==0;orbit.style.opacity=active===0?1:0
+    intro.hidden=active!==0;ending.hidden=!end
+    locationCard.hidden=active===0||end
+    locationCard.className='location'+(active===last-1?' credits':'')+(s.b?' craft':'')
+    locationCard.querySelector('h2').textContent=title
+    locationCard.querySelector('p').textContent=s.p||''
+    const c=locationCard.querySelector('.place-actions')
+    c.replaceChildren()
+    if(s.r!==undefined){
+      c.innerHTML='<button class="door" data-enter-room="'+s.r+'">'+(s.r===6?'登上星灣號':'進入場館')+icon('next')+'</button>'+
+        ([0,2,6].includes(s.r)?'<button class="more" data-open="study">探索 18 個學群</button>':'')
+    }else if(s.size){
+      c.innerHTML='<span class="weight">'+s.size+'<small>完整資源解壓後估算</small></span>'
+    }else if(active===12){
+      c.innerHTML='<button class="more" data-power="1">'+icon('play')+'看星語法師施法</button>'
+    }
+    prev.hidden=active===0
+    next.dataset.step=end?String(-last):'1'
     next.querySelector('use').setAttribute('href',end?'#back':'#descend')
-    next.style.setProperty('--hint',beginning||end?strength:0)
-    if(pos>0){
-      if(rotation!==0||rotationGoal!==0)resetSpin()
-    }
-    if(pos<.001&&!answer.hidden)clearChoice()
-    const rest=staticMode || Math.abs(idx-pos)<.0001
-    if(!staticMode&&pos>0)engine.draw(f)
-    if(idx>0&&!navigator.connection?.saveData)preloadStill(idx)
-    if(rest && still.getAttribute('src')!==stills[idx])still.src=stills[idx]
-    const sharp=staticMode||(rest&&still.complete&&still.naturalWidth>0)
-    lens.style.opacity=sharp?'0':'1'
-    still.style.opacity=sharp||!lens.classList.contains('live')?'1':'0'
+    const hint=end?'重返星空':active===0?(touch.matches?'向上滑動，飛入星途':'向下捲動，飛入星途'):active===7?'繼續看製作幕後':active===last-1?'準備降落':''
+    next.querySelector('span').textContent=hint
+    next.setAttribute('aria-label',hint||'繼續前往'+labels[active+1])
+    next.style.setProperty('--hint',1)
+    $('.track span').style.transform='scaleX('+(active/last)+')'
+    announce.textContent=title+'。'+(s.p||'')
+    document.body.classList.toggle('at-end',end)
+    if(!navigator.connection?.saveData&&active<last)prime(source(stops[active+1]))
+    if(!navigator.connection?.saveData&&s.r!==undefined)prime(trips[s.r].entries[0].src)
   }
+  const delay=ms=>new Promise(done=>setTimeout(done,ms))
   function pause(){
-    cancelAnimationFrame(anim);cancelAnimationFrame(paintId)
-    anim=paintId=0
+    ++flightId;cancelAnimationFrame(move)
+    busy=false
+    document.body.classList.remove('moving','shade-out','loading-view')
+    if(dims)display()
   }
-  function go(dest,instant=false){
-    pause()
-    goal=clamp(dest,0,5)
-    const from=pos
-    if(goal===0){resetSpin();clearChoice()}
-    if(instant||reduce.matches||failed||Math.abs(from-goal)<.002){
-      paint(goal);syncScroll();return
+  function go(dest){
+    if(visit.open)return
+    dest=clamp(dest,0,last)
+    if(busy)pause()
+    if(dest===active)return
+    const current=stops[active],target=stops[dest],from=current.f,to=target.f
+    const id=++flightId,edge=Math.abs(dest-active)===1
+    const travel=edge&&!failed&&!reduce.matches&&!current.b&&!target.b&&from!==to
+    const resume=edge&&!failed&&!reduce.matches&&((active===12&&dest===13)||(active===13&&dest===12))
+    busy=true
+    if(active===0)resetSpin()
+    if(document.activeElement.closest('.copy,.orbital'))story.focus({preventScroll:true})
+    document.body.classList.add('moving')
+    const loaded=prime(source(target))
+    const loadNotice=setTimeout(()=>{if(id===flightId&&busy)document.body.classList.add('loading-view')},460)
+    function progress(){clearTimeout(loadNotice);document.body.classList.remove('loading-view')}
+    async function finish(){
+      await loaded
+      if(id!==flightId)return
+      progress();active=dest;display()
+      if(locationCard.contains(document.activeElement)||document.activeElement.closest('[hidden]'))story.focus({preventScroll:true})
+      document.body.classList.remove('shade-out','moving')
+      busy=false
     }
-    let lastPaint=performance.now(), elapsed=0
-    preloadStill(Math.round(goal))
-    const distance=Math.abs(frameAt(goal)-frameAt(from))
-    const duration=Math.min(6700,1050+Math.min(2900,distance*24)+Math.max(0,distance-145)*5)
-    function glide(now){
-      if(failed||reduce.matches){paint(goal);syncScroll();anim=0;return}
-      const nextTime=elapsed+Math.min(64,Math.max(0,now-lastPaint))
-      lastPaint=now
-      const k=clamp(nextTime/duration)
-      const dest=mix(from,goal,smooth(k))
-      if(k<1&&!engine.ready(frameAt(dest))){
-        anim=requestAnimationFrame(glide)
-        return
+    async function separate(){
+      document.body.classList.add('shade-out')
+      if(!reduce.matches)await delay(210)
+      if(id===flightId)finish()
+    }
+    if(!travel&&!resume){separate();return}
+    const duration=clamp(Math.abs(to-from)*17,1450,2650)
+    let start=performance.now(),elapsed=0,waited=0
+    async function glide(now){
+      if(id!==flightId)return
+      if(failed||reduce.matches){separate();return}
+      const slice=Math.min(50,Math.max(0,now-start))
+      start=now
+      const k=clamp((elapsed+slice)/duration)
+      const frame=mix(from,to,smooth(k))
+      if(!engine.ready(frame)){
+        waited+=slice
+        if(waited>650){document.body.classList.add('loading-view')}
+        if(waited>9000){separate();return}
+        move=requestAnimationFrame(glide);return
       }
-      elapsed=nextTime
-      paint(dest);syncScroll()
-      anim=k<1?requestAnimationFrame(glide):0
+      if(elapsed===0&&current.b){
+        document.body.classList.add('shade-out')
+        await delay(210)
+        if(id!==flightId)return
+        black.hidden=true
+        document.body.classList.remove('shade-out')
+      }
+      progress();waited=0;elapsed+=slice
+      engine.draw(frame);point(frame)
+      lens.style.opacity='1';still.style.opacity='0'
+      if(k<1)move=requestAnimationFrame(glide)
+      else if(target.b)separate()
+      else finish()
     }
-    anim=requestAnimationFrame(glide)
+    move=requestAnimationFrame(glide)
   }
-  function step(n){
-    const at=anim?goal:pos
-    if(n===-5){go(0);return}
-    go((n>0?Math.floor(at+.18):Math.ceil(at-.18))+n)
-  }
-  function coast(){
-    const delta=goal-pos
-    paint(Math.abs(delta)<.0008||reduce.matches?goal:pos+delta*.17)
-    paintId=pos!==goal?requestAnimationFrame(coast):0
-  }
-  window.addEventListener('scroll',()=>{
-    if(Math.abs(justScrolled-window.scrollY)<1 || panel.open)return
-    if(anim)pause()
-    justScrolled=-1
-    goal=clamp(scrollY/space,0,5)
-    if(!paintId)paintId=requestAnimationFrame(coast)
-  },{passive:true})
-  function interrupt(){if(!panel.open&&anim)pause()}
-  window.addEventListener('wheel',interrupt,{passive:true})
-  window.addEventListener('touchstart',e=>{if(!e.target.closest('button,a'))interrupt()},{passive:true})
-  let previousSize=innerWidth
-  window.addEventListener('resize',()=>{
-    if(previousSize===innerWidth&&matchMedia('(pointer:coarse)').matches&&!document.fullscreenElement){
-      const oldSpace=space;measure();space=oldSpace;story.style.height=5*space+innerHeight+'px'
-    }else{previousSize=innerWidth;measure();engine?.resize()}
-    paint(pos);syncScroll()
-  })
-  reduce.addEventListener('change',()=>go(active,true))
-  window.addEventListener('pagehide',()=>{pause();music.pause()})
+  function step(dir){if(!busy)go(active+dir)}
+  window.addEventListener('resize',()=>{measure();engine?.resize();point(pos)})
+  window.addEventListener('pagehide',()=>music.pause())
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){pause();music.pause();panel.querySelector('video')?.pause()}
+    if(document.hidden){music.pause();panel.querySelector('video')?.pause()}
   })
-
   // The globe has 180 individually photographed angles with projected venue locations.
   let cache=new Map()
   function resetSpin(){
@@ -271,50 +243,138 @@
     }
     rotationId=rotation===rotationGoal?0:requestAnimationFrame(rotate)
   }
-  // On touch screens the browser owns the vertical pan. Mouse drags work too.
-  let pan=null
-  $('.hero').addEventListener('pointerdown',e=>{
-    if(e.pointerType!=='mouse'||!e.isPrimary||e.button!==0||e.target.closest('button,a,.planet'))return
-    pause()
-    pan={id:e.pointerId,y:e.clientY,start:pos}
-    e.currentTarget.setPointerCapture(e.pointerId)
-  })
-  $('.hero').addEventListener('pointermove',e=>{
-    if(pan?.id!==e.pointerId)return
-    paint(pan.start+(pan.y-e.clientY)/(innerHeight*.65));syncScroll()
-  })
-  $('.hero').addEventListener('lostpointercapture',()=>pan=null)
   planet.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary||e.button!==0||!spinOK)return
-    pause()
-    if(pos>0){paint(0);syncScroll()}
+    if(!e.isPrimary||e.button!==0||!spinOK||busy)return
     planet.setPointerCapture(e.pointerId)
     grab={x:e.clientX,y:e.clientY,start:rotation,id:e.pointerId}
   })
   planet.addEventListener('pointermove',e=>{
     if(e.pointerId!==grab?.id)return
     const dx=grab.x-e.clientX,dy=grab.y-e.clientY
-    if(!grab.axis&&Math.max(Math.abs(dx),Math.abs(dy))>4)grab.axis=Math.abs(dx)>Math.abs(dy)?'spin':'down'
+    if(!grab.axis&&Math.max(Math.abs(dx),Math.abs(dy))>5)grab.axis=Math.abs(dx)>Math.abs(dy)?'spin':'down'
     if(grab.axis==='spin')spinTo(grab.start+dx*82/dims.wh)
-    if(grab.axis==='down'&&e.pointerType==='mouse'&&dy>3){
-      const target=$('.hero')
-      pan={id:e.pointerId,y:grab.y,start:0}
-      target.setPointerCapture(e.pointerId)
-    }
   })
   planet.addEventListener('lostpointercapture',()=>grab=null)
   planet.addEventListener('keydown',e=>{
-    const n={ArrowLeft:-5,ArrowRight:5,ArrowDown:-5,ArrowUp:5,Home:-rotationGoal,End:179-rotationGoal}[e.key]
-    if(n!==undefined){e.preventDefault();e.stopPropagation();spinTo(rotationGoal+n)}
+    if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+    e.preventDefault();e.stopPropagation()
+    spinTo(rotationGoal+(e.key==='ArrowLeft'?-5:5))
   })
-  const venues=[
-    ['counseling_room','在兩張書桌前，可以分別記錄高一興趣量表和高三學系探索量表的結果。登入後儲存草稿，之後能把已完成的紀錄用於選校推薦。','有興趣量表結果，就從左邊的書桌開始。沒有也能先到選校研究所自選學類。'],
-    ['admissions_room','整理已經拿到的成績，查看不同入學管道的校系資料。你可以在一般大學、特殊招生和 APCS 等入口之間探索。','新增一筆成績，或選用已有的紀錄。歷年門檻只供參考，無法預測錄取機率。'],
-    ['recommendation_room','在星圖羅盤室挑選感興趣的學類，也可以帶入已經記錄的量表結果。選一個校系看推薦依據，再把想多了解的選項收藏起來。','登入後先試著選兩個感興趣的校系，加入比較，找出它們的差異。最多可以同時比較三個。'],
-    ['university_hall','從北部、中部、南部、東部或離島展區出發，找一所你想認識的大學。每個展位都有校園縮景和學校介紹。','走近展位看交通、校園風氣和周邊生活。若每天都到這裡上課，你會住校還是通勤？'],
-    ['discussion_garden','到交流花園走走，從大學、科系、未來就業、高中生發問和校園討論等主題，了解學生在意的事。','想像自己已經入學。你最想先問學長姐修課、住宿，還是社團生活？'],
-    ['training_room','走到單字王練習英文，或到圍棋電腦前試試看。想休息一下，也能坐下讀書、欣賞畫作。','先走近中央的單字王裝置，依照遊戲內的互動提示開始挑戰。']
-  ]
+  // A visit never advances the outdoor camera. Its entire state is a local
+  // page number within the selected building. Escape returns to its own door.
+  const displayArea=$('#display'), wall=$('.still-life img'), screen=$('.enlarge'), print=screen.querySelector('img')
+  const titleInside=$('#where'), prior=$('.prior'), later=$('.later'), caption=$('.narration')
+  let inside=null, page=0, visitBusy=false, requestId=0
+  function zoom(value){
+    visit.classList.toggle('zoom',value)
+    screen.setAttribute('aria-pressed',String(value))
+    screen.setAttribute('aria-label',value?'還原遊戲畫面':'放大遊戲畫面')
+    screen.querySelector('use').setAttribute('href',value?'#min':'#expand')
+  }
+  async function look(at,first=false){
+    if(!inside||visitBusy||at<0||at>=inside.entries.length)return
+    const pair=inside.entries[at],id=++requestId
+    visitBusy=true;zoom(false)
+    visit.classList.add('turning')
+    const bg=pair.wide||inside===trips[6]?pair.src:pair.back||inside.entries[0].src
+    await Promise.all([prime(pair.src),prime(bg),delay(reduce.matches?0:first?270:145)])
+    if(!visit.open||id!==requestId)return
+    page=at
+    wall.src=bg;print.src=pair.src
+    print.alt=inside.name+'，'+pair.label
+    const plain=at===0||pair.wide||inside===trips[6]
+    visit.classList.toggle('panorama',plain)
+    screen.hidden=plain
+    caption.querySelector('h3').textContent=pair.label
+    caption.querySelector('p').textContent=pair.caption+(pair.note&&pair.more?' '+pair.more:'')
+    caption.querySelector('small').textContent=pair.note||pair.more||''
+    caption.querySelector('small').classList.toggle('sample',!!pair.note)
+    titleInside.textContent=inside.name+(pair.street?' · 遊戲攤':'')
+    $('.visit-number').textContent=(page+1)+' / '+inside.entries.length
+    $('.ticks').innerHTML=inside.entries.map((s,i)=>'<button aria-label="'+s.label+'" data-view="'+i+'"'+(i===page?' aria-current="step"':'')+'></button>').join('')
+    prior.disabled=page===0
+    later.querySelector('span').textContent=page===inside.entries.length-1?(inside===trips[6]?'回到橋上':'回到門口'):'下一幕'
+    displayArea.scrollTop=0
+    displayArea.scrollLeft=0
+    caption.scrollTop=0
+    visit.classList.remove('turning');visitBusy=false
+    if(inside.entries[page+1]&&!navigator.connection?.saveData)prime(inside.entries[page+1].src)
+  }
+  function enter(index){
+    if(busy||panel.open||visit.open||index!==stops[active].r)return
+    inside=trips[index];page=0
+    titleInside.textContent=inside.name
+    $('.leave').lastChild.textContent=index===6?'回到橋上':'回到門口'
+    visit.classList.add('turning','arriving')
+    $('.visit-number').textContent=''
+    $('.ticks').replaceChildren()
+    visit.showModal()
+    look(0,true)
+    setTimeout(()=>visit.classList.remove('arriving'),470)
+  }
+  function leave(){
+    if(!visit.open||visit.classList.contains('departing'))return
+    ++requestId;zoom(false)
+    visit.classList.add('departing')
+    setTimeout(()=>{
+      visit.close();visit.classList.remove('departing','turning','panorama')
+      inside=null;visitBusy=false
+      lockUntil=performance.now()+490
+      $('.door')?.focus({preventScroll:true})
+    },reduce.matches?0:220)
+  }
+  visit.addEventListener('cancel',e=>{e.preventDefault();if(visit.classList.contains('zoom'))zoom(false);else leave()})
+  visit.addEventListener('click',e=>{
+    const button=e.target.closest('button')
+    if(!button)return
+    if(button===screen)zoom(!visit.classList.contains('zoom'))
+    else if(button===prior)look(page-1)
+    else if(button===later){if(page===inside.entries.length-1)leave();else look(page+1)}
+    else if('leave' in button.dataset)leave()
+    else if('view' in button.dataset)look(+button.dataset.view)
+  })
+
+  // One uninterrupted trackpad gesture can cross at most one threshold.
+  // Swipes stop at the end of each room, even when there is residual inertia.
+  let lockUntil=0,wheelTime=0,wheelSum=0,held=false,pan=null
+  function direct(dir){
+    if(visit.open){if(!visitBusy)look(page+dir)}
+    else step(dir)
+  }
+  window.addEventListener('wheel',e=>{
+    if(panel.open||e.ctrlKey||e.metaKey||visit.classList.contains('zoom'))return
+    if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return
+    if(visit.open&&caption.contains(e.target)&&caption.scrollHeight>caption.clientHeight+4&&
+      (e.deltaY>0?caption.scrollTop+caption.clientHeight<caption.scrollHeight-2:caption.scrollTop>2))return
+    if(visit.open&&displayArea.scrollHeight>displayArea.clientHeight+4&&
+      (e.deltaY>0?displayArea.scrollTop+displayArea.clientHeight<displayArea.scrollHeight-2:displayArea.scrollTop>2))return
+    e.preventDefault()
+    const now=performance.now()
+    if(now-wheelTime>160){wheelSum=0;held=false}
+    wheelTime=now
+    if(held||busy||visitBusy||now<lockUntil)return
+    wheelSum+=e.deltaY*(e.deltaMode===1?20:e.deltaMode===2?600:1)
+    if(Math.abs(wheelSum)<28)return
+    held=true;lockUntil=now+360
+    direct(Math.sign(wheelSum))
+  },{passive:false})
+  document.addEventListener('pointerdown',e=>{
+    if(panel.open||!e.isPrimary||e.button!==0||busy||visitBusy||visit.classList.contains('zoom'))return
+    if(e.target.closest('a,button:not(.enlarge)')&&e.pointerType==='mouse')return
+    pan={id:e.pointerId,y:e.clientY,x:e.clientX,room:visit.open,scroll:displayArea.scrollTop}
+  })
+  let noClick=false
+  document.addEventListener('pointercancel',()=>pan=null)
+  document.addEventListener('pointerup',e=>{
+    if(pan?.id!==e.pointerId)return
+    const swipe=pan;pan=null
+    const dy=swipe.y-e.clientY,dx=swipe.x-e.clientX
+    if(panel.open||busy||visitBusy||swipe.room!==visit.open||Math.abs(dy)<38||Math.abs(dx)>Math.abs(dy))return
+    if(visit.open&&Math.abs(swipe.scroll-displayArea.scrollTop)>6)return
+    noClick=true;setTimeout(()=>noClick=false,260)
+    direct(Math.sign(dy))
+  })
+  document.addEventListener('click',e=>{if(noClick){e.preventDefault();e.stopImmediatePropagation()}},true)
   const topics=[
     '寫程式、設計演算法，讓電腦處理資料，解決生活中的問題。',
     '把物理和數學用在機器、電路或結構上，反覆製作和測試。',
@@ -348,18 +408,14 @@
       '<article class="room demo"><div class="clip"><video playsinline muted preload="none" poster="media/'+id+'.webp" aria-label="'+name+skill+'實機示範" data-src="media/'+id+'.mp4"></video><button class="start-clip" aria-label="播放'+skill+'">'+icon('play')+'</button></div>'+
       '<div><h3>'+name+'的'+skill+'</h3><p>'+how+'</p><p class="fine">選擇角色後，點影片上的播放鍵觀看實機示範。</p></div></article>'
   }
-  let room=0,group=0,opener=null,panelMode=''
+  let group=0,opener=null,panelMode=''
   const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>'
   function tabRow(items,attr,current){
     return items.map((text,i)=>'<button data-'+attr+'="'+i+'" aria-pressed="'+(i===current)+'">'+text+'</button>').join('')
   }
   function roomView(){
-    const [photo,what,action]=venues[room]
-    return '<div class="rooms tabs">'+tabRow(names,'room',room)+'</div>'+
-      '<article class="room"><img src="media/'+photo+'.webp" alt="小焰龍走進'+names[room]+'" width="1440" height="810" data-source="client" data-kind="product">'+
-      '<div><h3>'+names[room]+'</h3><p>'+what+'</p><p>'+action+'</p>'+
-      (room===3?'<button class="secondary" id="inside">查看展區內部</button>':
-      '<button class="secondary" data-open="study">探索 18 個學群</button>')+'</div></article>'
+    return '<nav class="destination" aria-label="飛往場館">'+stops.filter(s=>s.r!=null&&s.r<6).map(s=>
+      '<button data-jump="'+locate(s.r)+'"><img src="'+source(s)+'" alt=""><span>'+names[s.r]+'<small>'+trips[s.r].area+' · '+(s.r===stops[active].r?'目前位置':'飛往門口')+'</small></span>'+icon('next')+'</button>').join('')+'</nav>'
   }
   function studyView(){
     const data=window.studyGroups,item=data[group]
@@ -367,12 +423,11 @@
       tabRow(data.map(g=>g.name),'subject',group)+'</div>'+
       '<article class="reflection" aria-live="polite"><div class="signal">'+icon('gem')+'</div><h3>'+item.name+
       '</h3><p class="question">'+item.question+'</p><p>'+topics[group]+'</p><h4>相關科系舉例</h4><p class="examples">'+
-      item.majors.join('、')+'</p><button class="secondary" data-room="2">看看怎麼選校</button></article></div>'
+      item.majors.join('、')+'</p><button class="secondary" data-room="2">飛往選校研究所</button></article></div>'
   }
   function openPanel(mode,index){
     const first=!panel.open
-    if(first){pause();opener=document.activeElement}
-    if(mode==='venues'&&index!=null)room=index
+    if(first){if(busy)pause();opener=document.activeElement}
     if(mode==='study'&&index!=null)group=index
     if(mode==='powers'&&index!=null)power=index
     body.querySelector('video')?.pause()
@@ -383,8 +438,8 @@
     const markup={
       venues:roomView,study:studyView,powers:powerView,help:()=>$('#help').innerHTML,
       nav:()=>'<div class="directory"><nav class="compact" aria-label="鏡頭位置"><h3>飛往</h3>'+
-        labels.map((label,i)=>'<button data-jump="'+i+'" '+(active===i?'aria-current="location"':'')+'>'+label+'</button>').join('')+
-        '</nav><nav class="compact" aria-label="遊戲內容"><h3>深入探索</h3><button data-open="venues">六大場館</button><button data-open="study">18 個學群</button><button data-open="powers">遇見角色</button><button data-open="help">新手指南</button>'+
+        labels.slice(0,8).map((label,i)=>'<button data-jump="'+i+'" '+(active===i?'aria-current="location"':'')+'>'+label+'</button>').join('')+
+        '</nav><nav class="compact" aria-label="遊戲內容"><h3>深入探索</h3><button data-jump="8">建築美術</button><button data-jump="9">三種資源包</button><button data-jump="13">技術架構</button><button data-open="study">18 個學群</button><button data-open="powers">遇見角色</button><button data-open="help">新手指南</button>'+
         (document.fullscreenEnabled?'<button class="fullscreen">'+(document.fullscreenElement?'退出全螢幕':'全螢幕')+'</button>':'')+
         '<a href="https://shsh-tw.github.io/proj-13/" target="_blank" rel="noopener">進入遊戲</a></nav></div>'
     }
@@ -452,38 +507,33 @@
       clip.controls=true;el.hidden=true;clip.src=clip.dataset.src
       clip.play().catch(()=>{if(!clip.isConnected)return;el.hidden=false;clip.controls=false;body.querySelector('.fine').textContent='影片無法播放，請確認展示檔案已完整解壓縮。'})
     }
-    else if('study' in d){
-      line.textContent=d.study==='1'?'想知道橋能承受多大的重量？土木工程系就在研究這件事。':'想讓人願意在岸邊多走一會兒？去景觀學系看看吧。'
-      group=+d.study
-      const reply=answer.querySelector('h2')
-      reply.textContent=group===1?'一輛車駛上橋，重量怎麼傳到橋墩？這是工程學群會追問的事。':'坐在哪裡能看見海，又能躲開西曬？這是建築設計學群會想的事。'
-      bridge.hidden=true;answer.hidden=false
-      reply.focus({preventScroll:true})
-    }else if(el.id==='rethink'){
-      clearChoice()
-      bridge.querySelector('button').focus({preventScroll:true})
-    }
-    else if('open' in d)openPanel(d.open)
+    else if('enterRoom' in d)enter(+d.enterRoom)
+    else if('open' in d)openPanel(d.open,d.open==='study'&&active===2?1:undefined)
     else if('dismiss' in d)panel.close()
-    else if('room' in d)openPanel('venues',+d.room)
+    else if('room' in d){
+      if(panel.open)panel.close()
+      const dest=locate(+d.room)
+      if(dest===active)enter(+d.room)
+      else go(dest)
+    }
     else if('subject' in d)openPanel('study',+d.subject)
-    else if(el.id==='inside'){
-      const img=$('.room img'),inside=img.src.includes('university_gallery')
-      img.src='media/'+(inside?'university_hall':'university_gallery')+'.webp'
-      img.alt=inside?'大學展覽館入口':'北部大學的校園縮景展位'
-      el.textContent=inside?'查看展區內部':'返回展覽館入口'
-    }else if(el.classList.contains('audio'))toggleSound()
+    else if(el.classList.contains('audio'))toggleSound()
     else if(el.classList.contains('fullscreen'))full()
-    else if(el.target==='_blank'){pause();music.pause()}
+    else if(el.target==='_blank'){music.pause()}
   })
   document.addEventListener('keydown',e=>{
     if(e.metaKey||e.ctrlKey||e.altKey||panel.open)return
     if(e.code==='Space'&&e.target.closest('button,a'))return
-    const fn={ArrowRight:()=>step(1),ArrowLeft:()=>step(-1),ArrowDown:()=>step(1),ArrowUp:()=>step(-1),PageDown:()=>step(1),PageUp:()=>step(-1),Home:()=>go(0),End:()=>go(5),Space:()=>step(e.shiftKey?-1:1),KeyF:full,Escape:pause}[e.code]
-    if(fn){e.preventDefault();if(!e.repeat)fn()}
+    const dir={ArrowRight:1,ArrowLeft:-1,ArrowDown:1,ArrowUp:-1,PageDown:1,PageUp:-1,Space:e.shiftKey?-1:1}[e.code]
+    if(dir){e.preventDefault();if(!e.repeat)direct(dir);return}
+    if(e.code==='KeyF'&&!e.repeat)full()
+    if(visit.open)return
+    if(e.code==='Enter'&&!e.repeat&&!e.target.closest('button,a')&&stops[active].r!==undefined)enter(stops[active].r)
+    if(e.code==='Home')go(0)
+    if(e.code==='End')go(last)
+    if(e.code==='Escape'&&busy)pause()
   })
   history.scrollRestoration='manual'
-  measure();paint(0);syncScroll()
-  if(!navigator.connection?.saveData)warm()
-
+  measure();engine?.resize();display()
+  if(!navigator.connection?.saveData&&!failed&&!reduce.matches)engine.warm()
 })()

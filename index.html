@@ -10,14 +10,15 @@
   <meta property="og:type" content="website"><meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="星途 Little World｜一場尋找大學方向的星球之旅">
   <meta property="og:description" content="從興趣、學群到選校，跟著鏡頭走進星途的六座場館。">
-  <meta property="og:image" content="media/key0000.webp">
+  <meta property="og:image" content="media/voyage/key0000.webp">
   <link rel="icon" href="compass.svg" type="image/svg+xml">
-  <link rel="preload" href="media/key0000.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="media/voyage/key0000.webp" as="image" fetchpriority="high">
 
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=voyage2">
   <script src="data/groups.js" defer></script><script src="data/points.js" defer></script>
-  <script src="media/route/path.js" defer></script><script src="terrain.js" defer></script>
-  <script src="sky.js" defer></script><script src="main.js" defer></script>
+  <script src="media/voyage/path.js" defer></script><script src="terrain.js?v=voyage2" defer></script>
+  <link rel="stylesheet" href="tour.css">
+  <script src="sky.js" defer></script><script src="visits.js" defer></script><script src="main.js?v=voyage2" defer></script>
 </head>
 <body>
 <!-- Gaming. Full-tier calibrated depth views and a scroll-controlled lens. Game palette from the night sky, enamel and brass. -->
@@ -41,6 +42,8 @@
 <header class="bar wrap">
  <a class="brand" href="#start" aria-label="星途 Little World 首頁" data-jump="0"><img src="compass.svg" alt="" width="48" height="48">Little World</a>
  <div class="tools">
+  <button class="map-link" data-open="venues">六大場館</button>
+  <button class="making-link" data-jump="8">製作幕後</button>
   <button type="button" class="icon audio" aria-label="開啟音樂" aria-pressed="false" title="開啟音樂"><svg><use href="#sound"/></svg></button>
   <button type="button" class="icon fullscreen" aria-label="全螢幕" title="全螢幕"><svg><use href="#expand"/></svg></button>
   <a href="https://shsh-tw.github.io/proj-13/" target="_blank" rel="noopener" class="game" aria-label="進入遊戲（開啟新分頁）"><svg><use href="#game"/></svg>進入遊戲</a>
@@ -52,10 +55,11 @@
   <div class="frame" data-kind="product">
    <div class="exposure">
     <canvas id="terrain" aria-hidden="true"></canvas>
-    <img id="still" src="media/key0000.webp" width="1920" height="1060" alt="星途遊戲中的小星球，客輪正駛過環繞島嶼的跨海橋。" fetchpriority="high" data-source="client" data-subject="星途遊戲實景">
+    <img id="still" src="media/voyage/key0000.webp" width="1920" height="1060" alt="星途遊戲中的小星球，客輪正駛過環繞島嶼的跨海橋。" fetchpriority="high" data-source="client" data-subject="星途遊戲實景">
     <img id="spin" src="media/turn/000.webp" alt="" width="720" height="720" draggable="false">
    </div>
    <div class="stars"><canvas id="sky" aria-hidden="true"></canvas></div>
+   <div class="backstage" hidden><img alt=""></div>
    <div class="veil"></div>
   </div>
   <div class="orbital">
@@ -69,35 +73,14 @@
      <svg viewBox="0 0 410 230"><path d="M8 208Q199 204 368 34Q220 207 8 208" fill="currentColor" stroke="none"/><path d="M38 216Q201 210 299 112" stroke-width=".8"/><use href="#gem" x="337" y="7" width="51" height="51"/><use href="#gem" x="387" y="42" width="15" height="15"/><use href="#gem" x="322" y="15" width="11" height="11"/></svg>
     </span></span><span class="visually-hidden">，給高中生的 3D 升學探索遊戲</span></h1>
     <p class="lead">如果能先去未來走一趟呢？</p>
-    <p class="description">一場從興趣出發，尋找大學科系的 3D 冒險。</p>
+    <p class="description">在這款 3D 探索遊戲裡，從興趣走向 18 個學群與大學科系。</p>
     <div class="actions"><button class="primary" data-jump="1"><svg><use href="#needle"/></svg>飛入星途</button>
      <button class="watch" data-open="powers"><span><svg><use href="#play"/></svg></span>遇見角色</button></div>
    </div>
-   <div class="scene caption" data-stop="1" hidden>
-    <h2>「還沒想好。<wbr>我只知道，我喜歡動手做東西。」</h2>
-    <button class="follow" data-room="0"><svg><use href="#gem"/></svg>走進興趣輔導室</button>
+   <div class="location" hidden>
+    <h2></h2><p></p><div class="place-actions"></div>
    </div>
-   <div class="scene caption" data-stop="2" hidden>
-    <div id="bridge"><h2>望著這座橋，你好奇的是⋯⋯</h2>
-    <div class="questions">
-     <button class="follow" data-study="1"><svg><use href="#gem"/></svg>橋怎麼撐得住車流？</button>
-     <button class="follow" data-study="7"><svg><use href="#gem"/></svg>岸邊的步道怎麼設計？</button>
-    </div></div>
-    <div id="answer" hidden>
-     <h2 tabindex="-1"></h2>
-     <div class="questions"><button class="follow" data-open="study"><svg><use href="#gem"/></svg>探索 18 個學群</button>
-      <button class="follow" id="rethink">換個角度看橋</button></div>
-    </div>
-   </div>
-   <div class="scene caption" data-stop="3" hidden>
-    <h2 id="discovery">同一座橋，能把你帶到土木工程系，<wbr>也能帶到景觀學系。</h2>
-    <button class="follow" data-room="2"><svg><use href="#gem"/></svg>去選校研究所比較科系</button>
-   </div>
-   <div class="scene caption" data-stop="4" hidden>
-    <h2>想像一下，幾年後的你，<wbr>正從這裡下課。</h2>
-    <button class="follow" data-room="3"><svg><use href="#gem"/></svg>到大學展覽館逛逛校園</button>
-   </div>
-   <div class="scene ending" data-stop="5" hidden>
+   <div class="scene ending" hidden>
     <h2>換你降落了。</h2>
     <p class="description">選個角色，打開小地圖。<br>想先逛大學，還是從喜歡的事找科系？</p>
     <div class="actions"><a class="primary" href="https://shsh-tw.github.io/proj-13/" target="_blank" rel="noopener"><svg><use href="#game"/></svg>進入遊戲</a>
@@ -105,12 +88,27 @@
    </div>
    <p class="voice" aria-hidden="true"></p>
   </div>
+  <button class="rewind" data-step="-1" aria-label="返回上一站" hidden><svg><use href="#next"/></svg></button>
   <button class="scroll" data-step="1" aria-label="飛入星途">
    <span>向下捲動，飛入星途</span><svg viewBox="0 0 32 16"><use href="#descend"/></svg>
   </button>
   <div class="track" aria-hidden="true"><span></span></div>
  </section>
 </main>
+<dialog id="visit" aria-labelledby="where">
+ <div class="inside">
+  <div class="still-life"><img alt=""></div>
+  <header class="visit-head">
+   <h2 id="where"></h2><span class="visit-number" aria-hidden="true"></span>
+   <button class="leave" data-leave><svg><use href="#back"/></svg>回到門口</button>
+  </header>
+  <div id="display">
+   <button class="enlarge" aria-label="放大遊戲畫面" aria-pressed="false"><img alt=""><svg><use href="#expand"/></svg></button>
+   <div class="narration" aria-live="polite" aria-atomic="true"><h3></h3><p></p><small></small></div>
+  </div>
+  <footer class="visit-foot"><button class="prior"><svg><use href="#next"/></svg>上一幕</button><div class="ticks"></div><button class="later"><span>下一幕</span><svg><use href="#next"/></svg></button></footer>
+ </div>
+</dialog>
 <audio id="music" src="media/orbit.ogg" loop preload="none"></audio>
 <p role="status" class="visually-hidden" id="announcement"></p>
 <p role="alert" class="notice" hidden></p>
@@ -123,7 +121,8 @@
 <template id="help">
  <div class="guide">
   <div><h3>第一次進入遊戲</h3>
-   <p>開啟遊戲後，選擇裝置能負荷的資源包。想看和導覽相同的街景，請選滿血版。登入後就能把興趣紀錄和收藏存到帳號。</p>
+   <p>開啟遊戲後，選擇裝置能負荷的資源包。效能充足的電腦可選滿血版，一般電腦可從高階開始，手機可先選低階。登入後就能把興趣紀錄和收藏存到帳號。</p>
+   <h3>如何換資源包？</h3><p>開啟玩家中心的「畫面與資源」，手機窄螢幕顯示「畫面」。在「遊戲資源包管理」切換後重新啟動。各版本共用的檔案會重複利用。</p>
    <h3>想從哪裡開始？</h3>
    <p>選好角色，點小地圖開啟全圖，搜尋場館名稱後選擇導航或傳送。還沒決定方向，先到「選校研究所」自選學類。有目標學校，可以先去「大學展覽館」。</p>
    <button class="secondary" data-open="venues">查看六大場館</button>
@@ -131,7 +130,7 @@
   <div><h3>遊戲操作</h3>
    <p>電腦用 <kbd>WASD</kbd> 移動，拖曳轉向，按 <kbd>E</kbd> 互動。按 <kbd>Tab</kbd> 切換星球總覽與漫遊。手機用搖桿移動，滑動轉向，靠近物件後點互動按鈕。</p>
    <h3>如何操控鏡頭</h3>
-   <p>在本站按 <kbd>F</kbd> 切換全螢幕，用滾輪、按住滑鼠上下拖曳，或在手機上下滑動。左右方向鍵可前往上一個或下一個地點。左右拖曳星球能轉動視角，點地標可進入場館。只有「遇見角色」提供點選播放的影片。</p>
+   <p>在本站按 <kbd>F</kbd> 切換全螢幕，用滾輪、按住滑鼠上下拖曳，或在手機上下滑動。每滑一次移動一站，左右方向鍵也可以前進、後退。左右拖曳星球能旋轉視角。到門口點「進入場館」或按 Enter。館內可以滑動看功能，點圖放大，再點一下還原。按 Esc 回到原來的門口。只有「遇見角色」提供點選播放的影片。</p>
    <button class="secondary" data-open="study">認識 18 個學群</button>
   </div>
  </div>

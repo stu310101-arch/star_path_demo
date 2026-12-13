@@ -13,5 +13,5 @@
   color-scheme:dark;
 }
 @font-face{font-family:Voyage;src:url("media/serif.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Island;src:url("media/sans.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:Island;src:url("media/sans.woff2?v=voyage2") format("woff2");font-weight:400 700;font-display:swap}
 
