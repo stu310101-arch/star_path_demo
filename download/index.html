@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>下載星途 Windows 版｜Little World</title>
+  <meta name="description" content="下載星途 Windows 64 位元版，解壓縮後開啟 LittleWorld.exe。三種畫質都已包含，登入與同步進度需連網。">
+  <meta name="theme-color" content="#000d22">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="星途 Little World｜Windows 版下載">
+  <meta property="og:description" content="在自己的電腦上探索六座場館和 18 個學群。Windows 64 位元，ZIP 下載大小 1.31 GB。">
+  <meta property="og:image" content="https://stu310101-arch.github.io/star_path_demo/media/flight/key0000.webp">
+  <meta property="og:url" content="https://stu310101-arch.github.io/star_path_demo/download/">
+  <link rel="canonical" href="https://stu310101-arch.github.io/star_path_demo/download/">
+  <link rel="icon" type="image/svg+xml" href="../compass.svg">
+  <link rel="preload" href="../media/turn/025.webp" as="image">
+  <link rel="stylesheet" href="../tokens.css?v=voyage2">
+  <link rel="stylesheet" href="../base.css">
+  <link rel="stylesheet" href="download.css?v=win1215">
+  <script src="../sky.js" defer></script>
+  <script src="download.js?v=win1215" defer></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="gem" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M16 0 Q17.6 14 32 16 Q17.6 18 16 32 Q14 18 0 16 Q14 14 16 0"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M8 6h8q4 0 5 5l1 5q.4 3-2 3c-2.3 0-2.3-3.3-5.3-3.3H9.3C6.3 15.7 6.3 19 4 19q-2.4 0-2-3l1-5q1-5 5-5Z"/><path d="M6 11h4m-2-2v4m7-1h.1m2.5-2h.1" stroke-width="2"/></symbol>
+  </svg>
+  <header class="wrap">
+    <a class="brand" aria-label="星途 Little World 首頁" href="../"><img src="../compass.svg" alt="" width="46" height="46">Little World</a>
+    <a class="back" href="../"><svg aria-hidden="true"><use href="#arrow"/></svg>回星途首頁</a>
+  </header>
+  <main>
+    <section class="stage" aria-labelledby="title">
+      <div class="space" aria-hidden="true">
+        <img class="planet" src="../media/turn/025.webp" width="720" height="720" alt="" fetchpriority="high">
+        <div class="stars"><canvas id="sky"></canvas></div>
+      </div>
+      <div class="wrap hero">
+        <div class="intro">
+          <h1 id="title"><span class="word">星途<svg class="comet" aria-hidden="true" viewBox="0 0 410 230"><path d="M8 208Q199 204 368 34Q220 207 8 208" fill="currentColor" stroke="none"/><path d="M38 216Q201 210 299 112" stroke-width=".8"/><use href="#gem" x="337" y="7" width="51" height="51"/><use href="#gem" x="387" y="42" width="15" height="15"/><use href="#gem" x="322" y="15" width="11" height="11"/></svg></span>
+            <span class="edition">Windows 版下載</span>
+          </h1>
+          <p class="facts">Windows 64 位元 <span>·</span> ZIP <span>·</span> 1.31 GB</p>
+          <div class="actions">
+            <a class="get" id="package" href="https://star-path-downloads.star-path-little-world.workers.dev/StarPath-Windows-x64.zip" aria-describedby="file-note"><svg aria-hidden="true"><use href="#save"/></svg>下載 Windows 版</a>
+            <a class="web" href="https://shsh-tw.github.io/proj-13/"><svg aria-hidden="true"><use href="#play"/></svg>玩網頁版</a>
+          </div>
+          <p class="note" id="file-note">內含三種畫質，登入需連網。<span>建議預留 5 GB 空間。</span></p>
+        </div>
+      </div>
+    </section>
+    <section class="wrap instructions" aria-labelledby="how">
+      <div class="section-head"><h2 id="how">下載後怎麼玩？</h2><p>版本 <time datetime="2026-12-15">2026.12.15</time></p></div>
+      <ol>
+        <li><h3>解壓縮整份 ZIP</h3><p>在壓縮檔上按右鍵，選「解壓縮全部」，保留資料夾內的所有檔案。</p></li>
+        <li><h3>開啟 LittleWorld.exe</h3><p>打開 <bdi>StarPath-Windows-x64</bdi> 資料夾，連按兩下遊戲執行檔。</p></li>
+        <li><h3>選擇畫質並登入</h3><p>可選滿血、高階或低階。一般筆電建議先試低階，連網登入後就能開始探索。</p></li>
+      </ol>
+      <details>
+        <summary>檔案驗證與登入說明<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></summary>
+        <div class="more">
+          <p>這一版尚未加上發行者數位簽章。可在 PowerShell 使用下方指令核對下載檔的 SHA-256，確認檔案完整。</p>
+          <p>在 ZIP 所在的資料夾開啟 PowerShell，執行 <code>Get-FileHash .\StarPath-Windows-x64.zip -Algorithm SHA256</code>，比對結果與下方校驗碼，英文字母大小寫不影響比對。</p>
+          <div class="hash"><code id="sha">e5766eb4c008fbb4e978cf95c4fdc3a2c6b800eb1e4e73c2d7617b13571c9889</code><button type="button" id="copy" hidden>複製校驗碼</button></div>
+          <p id="copied" role="status"></p>
+          <p>如果檔案校驗碼不符，請重新下載，並在確認校驗碼相符後再執行。若登入視窗無法開啟，請先確認網路連線，並檢查電腦是否已安裝 <a href="https://developer.microsoft.com/microsoft-edge/webview2/">Microsoft Edge WebView2 Runtime</a>。</p>
+        </div>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

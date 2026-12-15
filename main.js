@@ -1,6 +1,7 @@
 ;(async () => {
   'use strict'
   const $ = s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s))
+  if(location.protocol==='file:')document.querySelector('.download-entry').href='download/index.html'
   const media=window.tourMedia
   if(!window.mapPoints||!window.studyGroups||!window.makeVisits||!window.createFlight){
     throw Error('Missing tour scripts')
@@ -583,7 +584,7 @@
         labels.slice(0,8).map((label,i)=>'<button data-jump="'+i+'" '+(active===i?'aria-current="location"':'')+'>'+label+'</button>').join('')+
         '</nav><nav class="compact" aria-label="遊戲內容"><h3>深入探索</h3><button data-jump="8">建築美術</button><button data-jump="9">三種資源包</button><button data-jump="13">技術架構</button><button data-open="study">18 個學群</button><button data-open="powers">遇見角色</button><button data-open="help">新手指南</button>'+
         (document.fullscreenEnabled?'<button class="fullscreen">'+(document.fullscreenElement?'退出全螢幕':'全螢幕')+'</button>':'')+
-        '<a href="https://shsh-tw.github.io/proj-13/" target="_blank" rel="noopener">進入遊戲</a></nav></div>'
+        '<a href="https://shsh-tw.github.io/proj-13/" target="_blank" rel="noopener">進入遊戲</a><a href="'+(location.protocol==='file:'?'download/index.html':'download/')+'">下載 Windows 版</a></nav></div>'
     }
     body.innerHTML=markup[mode]()
     if(mode==='help')setupGuide()
